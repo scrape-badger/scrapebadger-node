@@ -47,19 +47,25 @@ describe("Exceptions", () => {
   describe("RateLimitError", () => {
     it("creates error with default message", () => {
       const error = new RateLimitError();
-      expect(error.message).toBe("Rate limit exceeded.");
+      expect(error.message).toBe("Too many concurrent requests.");
       expect(error.name).toBe("RateLimitError");
+      expect(error).toBeInstanceOf(ScrapeBadgerError);
+      expect(error.maxConcurrency).toBeUndefined();
+      expect(error.concurrentRequests).toBeUndefined();
+      expect(error.retryAfter).toBe(1);
     });
 
-    it("stores retry information", () => {
-      const error = new RateLimitError("Rate limit", {
-        retryAfter: 1234567890,
-        limit: 100,
-        remaining: 0,
+    it("stores concurrency information", () => {
+      const error = new RateLimitError("Too many concurrent requests", {
+        maxConcurrency: 5,
+        concurrentRequests: 5,
+        retryAfter: 2,
       });
-      expect(error.retryAfter).toBe(1234567890);
-      expect(error.limit).toBe(100);
-      expect(error.remaining).toBe(0);
+      expect(error.maxConcurrency).toBe(5);
+      expect(error.concurrentRequests).toBe(5);
+      expect(error.retryAfter).toBe(2);
+      expect(error).not.toHaveProperty("limit");
+      expect(error).not.toHaveProperty("remaining");
     });
   });
 

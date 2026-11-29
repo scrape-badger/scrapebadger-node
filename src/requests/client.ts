@@ -190,8 +190,8 @@ export class RequestsClient {
   /**
    * Submit up to 100 GET reads as async requests in one call. Submitting is free.
    *
-   * Each item runs under this key with the same auth, credit check, rate limit
-   * and price as if sent alone; at most 10 of a batch run at a time.
+   * Each item runs under this key with the same auth, credit check, max
+   * concurrency and price as if sent alone; at most 10 of a batch run at a time.
    *
    * @example
    * ```typescript

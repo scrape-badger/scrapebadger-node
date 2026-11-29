@@ -139,7 +139,7 @@ export class CommunitiesClient {
     options: IteratorOptions & { tweetType?: CommunityTweetType } = {}
   ): AsyncGenerator<Tweet, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<Tweet>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: Tweet[];
         next_cursor?: string;
       }>(`/v1/twitter/communities/${communityId}/tweets`, {
@@ -149,7 +149,7 @@ export class CommunitiesClient {
           cursor,
         },
       });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }

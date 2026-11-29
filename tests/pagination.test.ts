@@ -72,6 +72,23 @@ describe("Pagination", () => {
       expect(items).toEqual([1, 2, 3, 4]);
     });
 
+    it("fetches the next page right away, without warnings", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const fetchPage = vi
+        .fn()
+        .mockResolvedValueOnce(page([1], "page2"))
+        .mockResolvedValueOnce(page([2]));
+
+      const items: number[] = [];
+      for await (const item of paginate(fetchPage)) {
+        items.push(item);
+      }
+
+      expect(items).toEqual([1, 2]);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
     it("handles empty first page", async () => {
       const fetchPage = vi.fn().mockResolvedValueOnce(page([]));
 

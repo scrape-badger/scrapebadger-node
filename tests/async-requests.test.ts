@@ -295,7 +295,18 @@ describe("requests.submit()", () => {
     ).rejects.toBeInstanceOf(ServerError);
     expect(fn).toHaveBeenCalledTimes(1);
 
-    fn = mockFetch(response({ detail: "slow down" }, 429), response(ACCEPTED, 202));
+    fn = mockFetch(
+      response(
+        {
+          error: "concurrency_limit_exceeded",
+          detail: "Too many concurrent requests",
+          max_concurrency: 5,
+          concurrent_requests: 5,
+        },
+        429
+      ),
+      response(ACCEPTED, 202)
+    );
     await expect(
       makeClient({ maxRetries: 3 }).requests.submit("/v1/chatgpt/ask")
     ).rejects.toBeInstanceOf(RateLimitError);

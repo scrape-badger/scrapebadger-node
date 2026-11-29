@@ -2,8 +2,6 @@
  * Pagination utilities for the ScrapeBadger SDK.
  */
 
-import type { RateLimit } from "./client.js";
-
 /**
  * Response wrapper for paginated API responses.
  */
@@ -39,7 +37,6 @@ export interface IteratorOptions extends PaginationOptions {
  */
 export interface PageResult<T> {
   response: PaginatedResponse<T>;
-  rateLimit?: RateLimit;
 }
 
 /**
@@ -53,15 +50,13 @@ export function createPaginatedResponse<T>(data: T[], cursor?: string): Paginate
   };
 }
 
-const RATE_LIMIT_WARN_THRESHOLD = 0.2;
-
 /**
  * Async generator for paginating through API results.
  *
- * Automatically throttles when fewer than 20% of rate limit requests remain,
- * spreading requests across the remaining reset window.
+ * Pages are fetched one after another, so a pagination loop holds one of the
+ * account's concurrent request slots at a time.
  *
- * @param fetchPage - Function to fetch a single page; returns response + optional rate limit info
+ * @param fetchPage - Function to fetch a single page
  * @param options - Pagination options
  * @yields Individual items from each page
  *
@@ -87,23 +82,7 @@ export async function* paginate<T>(
   let totalYielded = 0;
 
   do {
-    const { response, rateLimit } = await fetchPage(cursor);
-
-    // Throttle pagination when approaching rate limit
-    if (rateLimit) {
-      const { limit, remaining, reset } = rateLimit;
-      if (limit > 0 && remaining / limit < RATE_LIMIT_WARN_THRESHOLD) {
-        const nowSec = Date.now() / 1000;
-        const windowRemainingSec = Math.max(reset - nowSec, 1);
-        const delayMs =
-          remaining > 0 ? (windowRemainingSec / remaining) * 1000 : windowRemainingSec * 1000;
-        const resetInSec = Math.round(windowRemainingSec);
-        console.warn(
-          `\x1b[33m⚠ ScrapeBadger: Rate limit: ${remaining}/${limit} remaining (resets in ${resetInSec}s), throttling pagination\x1b[0m`
-        );
-        await sleep(delayMs);
-      }
-    }
+    const { response } = await fetchPage(cursor);
 
     for (const item of response.data) {
       yield item;
@@ -136,8 +115,4 @@ export async function collectAll<T>(generator: AsyncGenerator<T, void, undefined
     items.push(item);
   }
   return items;
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }

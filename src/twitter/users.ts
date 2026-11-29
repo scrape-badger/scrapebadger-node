@@ -152,11 +152,11 @@ export class UsersClient {
     options: IteratorOptions = {}
   ): AsyncGenerator<User, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<User>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: User[];
         next_cursor?: string;
       }>(`/v1/twitter/users/${username}/followers`, { params: { cursor } });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }
@@ -199,11 +199,11 @@ export class UsersClient {
     options: IteratorOptions = {}
   ): AsyncGenerator<User, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<User>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: User[];
         next_cursor?: string;
       }>(`/v1/twitter/users/${username}/followings`, { params: { cursor } });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }
@@ -403,11 +403,11 @@ export class UsersClient {
     options: IteratorOptions = {}
   ): AsyncGenerator<User, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<User>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: User[];
         next_cursor?: string;
       }>("/v1/twitter/users/search_users", { params: { query, cursor } });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }
