@@ -29,15 +29,8 @@ import type { BlockKind, BlockingCaptcha } from "./exceptions.js";
  */
 const RETRYABLE_STATUS_CODES = [500, 502, 503, 504];
 
-export interface RateLimit {
-  limit: number;
-  remaining: number;
-  reset: number; // unix timestamp
-}
-
 export interface ResponseWithHeaders<T> {
   data: T;
-  rateLimit?: RateLimit;
   /** HTTP status of the response (a 2xx — errors throw). */
   status?: number;
   /** Raw response headers. */
@@ -97,6 +90,44 @@ const NOT_SENT_CODES = new Set([
   "UND_ERR_CONNECT_TIMEOUT",
 ]);
 
+/** Longest delay a Node timer can wait. */
+const MAX_TIMER_MS = 2_147_483_647;
+
+/**
+ * Milliseconds a `Retry-After` value asks for: delay-seconds or an HTTP-date
+ * (negative for a date in the past). `undefined` when the value is missing or
+ * not in an HTTP form.
+ */
+function parseRetryAfterMs(value: string | null | undefined): number | undefined {
+  const retryAfter = value?.trim();
+  if (!retryAfter) return undefined;
+  if (/^\d+$/.test(retryAfter)) {
+    return Number(retryAfter) * 1000;
+  }
+  if (
+    /^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Z][a-z]{2} \d{4}|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \d{2}-[A-Z][a-z]{2}-\d{2}) \d{2}:\d{2}:\d{2} GMT$/.test(
+      retryAfter
+    )
+  ) {
+    // Date.parse also accepts non-HTTP dates, so check the shape first.
+    return Date.parse(retryAfter) - Date.now();
+  }
+  if (
+    /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} [ \d]\d \d{2}:\d{2}:\d{2} \d{4}$/.test(
+      retryAfter
+    )
+  ) {
+    // HTTP's obsolete asctime format is UTC despite having no zone.
+    return Date.parse(`${retryAfter} GMT`) - Date.now();
+  }
+  return undefined;
+}
+
+/** An integer field of an error body, or `undefined` when it is missing or not an integer. */
+function integerOrUndefined(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) ? value : undefined;
+}
+
 /** Whether a `fetch` failure happened while connecting, before the request was sent. */
 function failedBeforeSend(error: unknown): boolean {
   const cause = (error as { cause?: unknown } | null)?.cause as
@@ -122,9 +153,8 @@ interface ErrorResponse {
   detail?: string;
   message?: string;
   errors?: Record<string, string[]>;
-  limit?: number;
-  remaining?: number;
-  reset_at?: number;
+  max_concurrency?: number;
+  concurrent_requests?: number;
   reason?: string;
   credits_balance?: number;
   error?: string;
@@ -197,7 +227,7 @@ export class BaseClient {
   }
 
   /**
-   * Make an HTTP request and return the data with its rate limit, status and headers.
+   * Make an HTTP request and return the data with its status and headers.
    */
   async requestWithHeaders<T>(
     path: string,
@@ -239,7 +269,7 @@ export class BaseClient {
   }
 
   /**
-   * Internal method that builds the request and executes it, returning data and rate limit info.
+   * Internal method that builds the request and executes it, returning data, status and headers.
    */
   private async requestRaw<T>(
     path: string,
@@ -302,34 +332,13 @@ export class BaseClient {
       let retryAfterMs = 0;
       try {
         const httpResponse = await this.fetchWithTimeout(url, options, policy.timeoutMs);
-        const retryAfter = httpResponse.headers.get("Retry-After")?.trim();
-        if (retryAfter) {
-          let requestedDelay = 0;
-          if (/^\d+$/.test(retryAfter)) {
-            requestedDelay = Number(retryAfter) * 1000;
-          } else if (
-            /^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Z][a-z]{2} \d{4}|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \d{2}-[A-Z][a-z]{2}-\d{2}) \d{2}:\d{2}:\d{2} GMT$/.test(
-              retryAfter
-            )
-          ) {
-            // Date.parse also accepts non-HTTP dates, so check the shape first.
-            requestedDelay = Date.parse(retryAfter) - Date.now();
-          } else if (
-            /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} [ \d]\d \d{2}:\d{2}:\d{2} \d{4}$/.test(
-              retryAfter
-            )
-          ) {
-            // HTTP's obsolete asctime format is UTC despite having no zone.
-            requestedDelay = Date.parse(`${retryAfter} GMT`) - Date.now();
-          }
-          // Ignore unusable values, including delays that overflow Node timers.
-          if (requestedDelay > 0 && requestedDelay <= 2_147_483_647) {
-            retryAfterMs = requestedDelay;
-          }
+        const requestedDelay = parseRetryAfterMs(httpResponse.headers.get("Retry-After"));
+        // Ignore unusable values, including delays that overflow Node timers.
+        if (requestedDelay !== undefined && requestedDelay > 0 && requestedDelay <= MAX_TIMER_MS) {
+          retryAfterMs = requestedDelay;
         }
         const data = await decode(httpResponse);
-        const rateLimit = this.parseRateLimitHeaders(httpResponse.headers);
-        return { data, rateLimit, status: httpResponse.status, headers: httpResponse.headers };
+        return { data, status: httpResponse.status, headers: httpResponse.headers };
       } catch (error) {
         lastError = error as Error;
 
@@ -344,24 +353,20 @@ export class BaseClient {
           break;
         }
 
-        // Calculate delay with exponential backoff
-        const delay = Math.max(this.config.retryDelay * Math.pow(2, attempt), retryAfterMs);
+        // Calculate delay with exponential backoff, never shorter than the
+        // server's Retry-After (a 429 without one waits its default 1 s).
+        let delay = Math.max(this.config.retryDelay * Math.pow(2, attempt), retryAfterMs);
+        if (error instanceof RateLimitError) {
+          delay = Math.max(delay, Math.min(error.retryAfter * 1000, MAX_TIMER_MS));
+        }
         const delaySec = Math.round(delay / 1000);
         const attemptNum = attempt + 1;
 
         // Warn with ANSI yellow coloring
         if (error instanceof RateLimitError) {
           console.warn(
-            `\x1b[33m⚠ ScrapeBadger: 429 Rate Limited — retrying in ${delaySec}s (attempt ${attemptNum}/${maxRetries})\x1b[0m`
+            `\x1b[33m⚠ ScrapeBadger: 429 Concurrency limit — retrying in ${delaySec}s (attempt ${attemptNum}/${maxRetries})\x1b[0m`
           );
-          // For rate limits, use retry-after if available
-          if (error.retryAfter) {
-            const retryDelay = (error.retryAfter - Date.now() / 1000) * 1000;
-            if (retryDelay > 0 && retryDelay < 60000) {
-              await this.sleep(Math.max(retryDelay, retryAfterMs));
-              continue;
-            }
-          }
         } else if (error instanceof TimeoutError) {
           console.warn(
             `\x1b[33m⚠ ScrapeBadger: TimeoutError — retrying in ${delaySec}s (attempt ${attemptNum}/${maxRetries})\x1b[0m`
@@ -381,29 +386,6 @@ export class BaseClient {
     }
 
     throw lastError ?? new ScrapeBadgerError("Request failed after retries");
-  }
-
-  /**
-   * Parse rate limit headers from an HTTP response.
-   */
-  private parseRateLimitHeaders(headers: Headers): RateLimit | undefined {
-    const limit = headers.get("X-RateLimit-Limit");
-    const remaining = headers.get("X-RateLimit-Remaining");
-    const reset = headers.get("X-RateLimit-Reset");
-
-    if (limit === null || remaining === null || reset === null) {
-      return undefined;
-    }
-
-    const parsedLimit = parseInt(limit, 10);
-    const parsedRemaining = parseInt(remaining, 10);
-    const parsedReset = parseInt(reset, 10);
-
-    if (isNaN(parsedLimit) || isNaN(parsedRemaining) || isNaN(parsedReset)) {
-      return undefined;
-    }
-
-    return { limit: parsedLimit, remaining: parsedRemaining, reset: parsedReset };
   }
 
   /**
@@ -503,12 +485,20 @@ export class BaseClient {
         }
         throw new ValidationError(message, errorData.errors);
 
-      case 429:
+      case 429: {
+        const requested = parseRetryAfterMs(response.headers.get("Retry-After"));
         throw new RateLimitError(message, {
-          retryAfter: errorData.reset_at,
-          limit: errorData.limit,
-          remaining: errorData.remaining,
+          maxConcurrency:
+            integerOrUndefined(errorData.max_concurrency) ??
+            // Agent trial keys run one call at a time.
+            (errorData.error === "trial_concurrency" ? 1 : undefined),
+          concurrentRequests: integerOrUndefined(errorData.concurrent_requests),
+          retryAfter:
+            requested === undefined || requested > MAX_TIMER_MS
+              ? 1
+              : Math.max(0, Math.ceil(requested / 1000)),
         });
+      }
 
       default:
         if (response.status >= 500) {
@@ -522,7 +512,7 @@ export class BaseClient {
    * Whether a failed request is worth another attempt.
    *
    * Retryable: transient server failures (500/502/503/504), request timeouts,
-   * rate limits, and raw network faults thrown by `fetch` itself. Everything
+   * 429s (the account's max concurrency), and raw network faults thrown by `fetch` itself. Everything
    * else — auth, validation, not-found, conflict — is final, and so is a
    * replayed result. `mode` narrows this further (see `RequestOptions.retry`).
    */

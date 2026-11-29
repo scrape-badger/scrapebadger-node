@@ -55,7 +55,8 @@ export class AgentClient {
 
   /**
    * Send feedback (an API or field you needed and couldn't find) or a bug
-   * report. Free, never billed; rate limited per key (429 when over the limit).
+   * report. Free, never billed. Counts toward your account's max concurrency,
+   * and each key may send only so many reports per hour (429 when over either).
    *
    * @param summary - One-line summary, 3-200 characters.
    * @param options - `type` ("feedback" default, or "bug"), `details`, `requestId`, `endpoint`, `contact`.

@@ -19,7 +19,6 @@ The official Node.js/TypeScript client library for the [ScrapeBadger](https://sc
 - **Full TypeScript Support** - Complete type definitions for all API endpoints
 - **Modern ESM & CommonJS** - Works with both module systems
 - **Async Iterators** - Automatic pagination with `for await...of` syntax
-- **Smart Rate Limiting** - Reads API headers and throttles pagination automatically
 - **Resilient Retries** - Exponential backoff with colored console warnings
 - **Typed Exceptions** - Distinct error classes for every failure scenario
 - **Async requests and webhooks** - Run any call asynchronously, wait for it or get a signed webhook; idempotent resubmits
@@ -255,7 +254,11 @@ try {
   if (error instanceof AuthenticationError) {
     console.error("Invalid API key");
   } else if (error instanceof RateLimitError) {
-    console.error(`Rate limited. Retry after: ${error.retryAfter}`);
+    // Thrown once the SDK's own 429 retries run out
+    console.error(
+      `Too many concurrent requests (${error.concurrentRequests}/${error.maxConcurrency}). ` +
+        `Retry after ${error.retryAfter}s`
+    );
   } else if (error instanceof NotFoundError) {
     console.error("Tweet not found");
   } else if (error instanceof InsufficientCreditsError) {
@@ -289,33 +292,86 @@ const client = new ScrapeBadger({
 
 ### Retry Behavior
 
-The SDK automatically retries requests that fail with server errors (5xx) or rate
-limits (429) using exponential backoff (1s, 2s, 4s, 8s, ...). Each retry prints a
-colored warning:
+The SDK automatically retries requests that fail with server errors (5xx) or with
+429 (the account's max concurrency, see below) using exponential backoff (1s, 2s,
+4s, 8s, ...), never waiting less than the response's `Retry-After`. Each retry
+prints a colored warning:
 
 ```
 ⚠ ScrapeBadger: 503 Service Unavailable — retrying in 4s (attempt 3/10)
+⚠ ScrapeBadger: 429 Concurrency limit — retrying in 1s (attempt 1/10)
 ```
 
-### Rate Limit Aware Pagination
+### Concurrency
 
-When using `*All` pagination methods (e.g. `searchAll`, `getFollowersAll`), the SDK
-reads `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers from each response.
-When remaining requests drop below 20% of your tier's limit, pagination automatically
-slows down to spread requests across the remaining window — preventing 429 errors:
+Every ScrapeBadger account has a **max concurrency**: how many requests it can
+have running at the same time, across all of its API keys. There is no
+per-minute limit; send as many requests as you like, as long as no more than
+`max_concurrency` are in flight at once. Your plan sets the number, see
+[pricing](https://scrapebadger.com/pricing).
 
+Check it with the account endpoint (free):
+
+```typescript
+const info = await client.account.getAccountInfo();
+console.log(info.max_concurrency); // requests the account may run at once
+console.log(info.concurrent_requests); // running right now, not counting this call
 ```
-⚠ ScrapeBadger: Rate limit: 25/300 remaining (resets in 42s), throttling pagination
+
+To stay under it, cap your own in-flight calls, for example with a small
+promise pool (or a library such as `p-limit`):
+
+```typescript
+const limit = Number((await client.account.getAccountInfo()).max_concurrency) || 1;
+
+// Run fn over items with at most `size` calls in flight.
+async function pool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(size, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+const users = await pool(["elonmusk", "nasa", "github"], limit, (name) =>
+  client.twitter.users.getByUsername(name)
+);
 ```
 
-This works transparently with all tier levels (Free: 60/min, Basic: 300/min,
-Pro: 1000/min, Enterprise: 5000/min).
+The limit counts every request of the account, whichever key, process or
+machine sends it, so split the number between workers that share an account.
+The `*All` iterators fetch one page at a time and hold one slot. An async
+request (`client.requests.submit`) holds its slot until the call finishes;
+polling it does not take one.
+
+A request over the limit is refused before it runs, so it is not charged. The
+API answers `429` with `Retry-After: 1`:
+
+```json
+{
+  "error": "concurrency_limit_exceeded",
+  "detail": "Too many concurrent requests: ...",
+  "max_concurrency": 5,
+  "concurrent_requests": 5
+}
+```
+
+The SDK retries it (see Retry Behavior) and, once retries run out, throws
+`RateLimitError` with `maxConcurrency`, `concurrentRequests` and `retryAfter`
+(seconds). Successful responses carry `X-Concurrency-Limit` (your max
+concurrency) and `X-Concurrency-Remaining` (free slots once this request
+started).
 
 ## Exceptions
 
 - `ScrapeBadgerError` - Base exception class
 - `AuthenticationError` - Invalid or missing API key
-- `RateLimitError` - Rate limit exceeded
+- `RateLimitError` - Too many concurrent requests (429): `maxConcurrency`, `concurrentRequests`, `retryAfter` (seconds)
 - `NotFoundError` - Resource not found
 - `ValidationError` - Invalid request
 - `ServerError` - Server error

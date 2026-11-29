@@ -98,11 +98,11 @@ export class ListsClient {
     options: IteratorOptions = {}
   ): AsyncGenerator<Tweet, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<Tweet>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: Tweet[];
         next_cursor?: string;
       }>(`/v1/twitter/lists/${listId}/tweets`, { params: { cursor } });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }
@@ -145,11 +145,11 @@ export class ListsClient {
     options: IteratorOptions = {}
   ): AsyncGenerator<User, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<User>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: User[];
         next_cursor?: string;
       }>(`/v1/twitter/lists/${listId}/members`, { params: { cursor } });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }

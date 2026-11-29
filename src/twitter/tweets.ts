@@ -258,11 +258,11 @@ export class TweetsClient {
     options: IteratorOptions = {}
   ): AsyncGenerator<Tweet, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<Tweet>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: Tweet[];
         next_cursor?: string;
       }>(`/v1/twitter/tweets/tweet/${tweetId}/quotes`, { params: { cursor } });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }
@@ -337,7 +337,7 @@ export class TweetsClient {
     options: IteratorOptions & { queryType?: QueryType; count?: number } = {}
   ): AsyncGenerator<Tweet, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<Tweet>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: Tweet[];
         next_cursor?: string;
       }>("/v1/twitter/tweets/advanced_search", {
@@ -348,7 +348,7 @@ export class TweetsClient {
           cursor,
         },
       });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }
@@ -400,11 +400,11 @@ export class TweetsClient {
     options: IteratorOptions = {}
   ): AsyncGenerator<Tweet, void, undefined> {
     const fetchPage = async (cursor?: string): Promise<PageResult<Tweet>> => {
-      const { data, rateLimit } = await this.client.requestWithHeaders<{
+      const data = await this.client.request<{
         data?: Tweet[];
         next_cursor?: string;
       }>(`/v1/twitter/users/${username}/latest_tweets`, { params: { cursor } });
-      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor), rateLimit };
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
     };
     yield* paginate(fetchPage, options);
   }

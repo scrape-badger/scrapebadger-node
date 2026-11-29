@@ -70,25 +70,37 @@ export class IPNotAllowedError extends PermissionDeniedError {
 }
 
 /**
- * Raised when rate limit is exceeded.
+ * Raised for a 429: usually the account is already at its max concurrency.
+ *
+ * Every account has a max concurrency: how many requests it may have in
+ * flight at the same time, across all of its API keys. A request over that
+ * number is refused with 429 (`error: "concurrency_limit_exceeded"`) before it
+ * runs, so it is not charged; retry it as soon as one of your running requests
+ * finishes. Agent trial keys run one call at a time and answer 429
+ * (`error: "trial_concurrency"`) the same way. Other 429s (e.g.
+ * `error: "rate_limited"` from an endpoint's own cap) throw this too, without
+ * `maxConcurrency`.
+ *
+ * With the default `retry` mode the client retries a 429, waiting at least
+ * `retryAfter` seconds; this is thrown once retries run out.
  */
 export class RateLimitError extends ScrapeBadgerError {
-  /** Unix timestamp when the rate limit resets */
-  readonly retryAfter: number | undefined;
-  /** Maximum requests per minute for this tier */
-  readonly limit: number | undefined;
-  /** Remaining requests in the current window */
-  readonly remaining: number | undefined;
+  /** How many requests the account may run at once (1 for an agent trial key), if the response said. */
+  readonly maxConcurrency: number | undefined;
+  /** How many of its requests were running when this one was refused, if the response said. */
+  readonly concurrentRequests: number | undefined;
+  /** Seconds to wait before retrying, from the `Retry-After` header (default 1). */
+  readonly retryAfter: number;
 
   constructor(
-    message = "Rate limit exceeded.",
-    options?: { retryAfter?: number; limit?: number; remaining?: number }
+    message = "Too many concurrent requests.",
+    options?: { maxConcurrency?: number; concurrentRequests?: number; retryAfter?: number }
   ) {
     super(message);
     this.name = "RateLimitError";
-    this.retryAfter = options?.retryAfter;
-    this.limit = options?.limit;
-    this.remaining = options?.remaining;
+    this.maxConcurrency = options?.maxConcurrency;
+    this.concurrentRequests = options?.concurrentRequests;
+    this.retryAfter = options?.retryAfter ?? 1;
     Object.setPrototypeOf(this, RateLimitError.prototype);
   }
 }
@@ -128,7 +140,14 @@ export class ValidationError extends ScrapeBadgerError {
 
 /** Why the Web Scraping API reported a target as blocked (SCR-306). */
 export type BlockKind =
-  "antibot" | "captcha" | "rate_limit" | "ip_ban" | "geo_block" | "auth_wall" | "empty" | "other";
+  | "antibot"
+  | "captcha"
+  | "rate_limit"
+  | "ip_ban"
+  | "geo_block"
+  | "auth_wall"
+  | "empty"
+  | "other";
 
 /** The CAPTCHA gating a blocked page. */
 export interface BlockingCaptcha {

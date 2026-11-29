@@ -272,7 +272,7 @@ export interface BatchItemResult {
   index: number;
   /**
    * true when the item started (poll `request_id` or wait for its webhook);
-   * false when refused before running (rate limit, credits...): not billed.
+   * false when refused before running (max concurrency, credits...): not billed.
    */
   accepted: boolean;
   /** HTTP status of the submission (202 when accepted). */

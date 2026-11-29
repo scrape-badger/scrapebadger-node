@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.84.0] - 2026-11-29
+
+ScrapeBadger replaced rate-limit tiers and per-minute limits with one number per account: **max concurrency**, how many requests the account may run at the same time across all of its API keys. There is no per-minute limit any more. (SCR-736)
+
+### Breaking
+- **`RateLimitError` describes the concurrency limit.** The class name and export are unchanged, and every 429 still throws it. New fields: `maxConcurrency` and `concurrentRequests` (from the 429 body, `undefined` when the body has none; `maxConcurrency` is 1 for an agent trial key's `trial_concurrency` 429). **`retryAfter` changed meaning:** it used to be a unix timestamp taken from the body's `reset_at` (often `undefined`); it is now a number of seconds from the `Retry-After` header, 1 when the header is missing or unusable. Code that did `retryAfter - Date.now() / 1000` must use `retryAfter * 1000` as the delay in ms. Removed: `limit` and `remaining`. The constructor options changed the same way.
+- **Pagination no longer throttles.** The `*All` iterators read `X-RateLimit-*` headers and slowed down near the limit; the API no longer sends those headers, so the throttling and its "Rate limit: ... throttling pagination" warning are gone. Pages are still fetched one at a time, with the same cursor and `maxItems` handling.
+- **`account.getAccountInfo()`** (raw object) no longer has `tier` or `rate_limit_per_minute`. It has `max_concurrency` (the account's limit) and `concurrent_requests` (its requests running right now, not counting this one).
+
+### Changed
+- The API's 429 for the limit is `{"error": "concurrency_limit_exceeded", "detail": ..., "max_concurrency": N, "concurrent_requests": N}` with `Retry-After: 1`. Successful responses carry `X-Concurrency-Limit` and `X-Concurrency-Remaining` instead of `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` and `X-Api-Tier`.
+- 429 retries (default `retry: "all"`) keep the exponential backoff and now wait at least `retryAfter` seconds; they used to wait until `reset_at`. The warning reads "429 Concurrency limit — retrying in Ns". Async submits without an `idempotencyKey` still never retry a 429.
+- Internal: the client no longer parses `X-RateLimit-*` headers; the internal `RateLimit` type and `ResponseWithHeaders.rateLimit` are gone (neither was exported from the package).
+- README: "Rate Limit Aware Pagination" is replaced by a "Concurrency" section (checking the limit, staying under it with a promise pool, the 429).
+
 ## [0.83.1] - 2026-11-26
 
 ### Changed
