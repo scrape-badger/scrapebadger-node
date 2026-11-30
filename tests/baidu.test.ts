@@ -135,4 +135,61 @@ describe("BaiduClient", () => {
     expect(result.results[0].date_at).toBe("2026-07-27");
     expect(result.related_searches[0].query).toBe("咖啡机厂家");
   });
+
+  it("returns Baidu's own cards next to the results", async () => {
+    mockFetch({
+      query: "咖啡",
+      page: 1,
+      num: 10,
+      total_results: null,
+      results: [],
+      cards: [
+        {
+          position: 1,
+          type: "sg_kg_entity_san",
+          title: "咖啡 - 百度百科",
+          url: "https://baike.baidu.com/item/%E5%92%96%E5%95%A1/22249",
+          baidu_url: "http://www.baidu.com/link?url=WlGObn",
+          snippet: "咖啡是以咖啡属植物成熟种子为原料制成的饮品",
+        },
+        {
+          position: 3,
+          type: "new_baikan_index",
+          title: null,
+          url: null,
+          baidu_url: null,
+          snippet: "咖啡是以咖啡豆为原料经烘焙研磨制成的饮品",
+        },
+      ],
+      related_searches: [],
+      url: "https://www.baidu.com/s?wd=%E5%92%96%E5%95%A1&ie=utf-8",
+    });
+
+    const result = await makeClient().baidu.search("咖啡");
+
+    // A page of only cards: no organic results, and not an empty answer.
+    expect(result.results).toEqual([]);
+    expect(result.cards.map((card) => card.position)).toEqual([1, 3]);
+    expect(result.cards[0].type).toBe("sg_kg_entity_san");
+    expect(result.cards[0].url).toContain("baike.baidu.com");
+    expect(result.cards[1].title).toBeNull();
+    expect(result.cards[1].snippet).toContain("咖啡");
+  });
+
+  it("gives an empty cards list when the answer has none", async () => {
+    mockFetch({
+      query: "咖啡机",
+      page: 1,
+      num: 10,
+      total_results: null,
+      results: [],
+      related_searches: [],
+      url: "https://www.baidu.com/s?wd=x",
+    });
+
+    const result = await makeClient().baidu.search("咖啡机");
+
+    expect(result.cards).toEqual([]);
+    expect(result.query).toBe("咖啡机");
+  });
 });

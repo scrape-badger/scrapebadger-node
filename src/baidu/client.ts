@@ -60,12 +60,15 @@ export class BaiduClient {
    *
    * @param query - Search keywords, e.g. `"咖啡机"` or `"coffee machine"` (required).
    * @param options - Optional parameters (page, num, language, timeFrom, timeTo).
-   * @returns Search response with organic results and Baidu's related searches.
+   * @returns Search response with the organic results, Baidu's own cards
+   *   (`cards`: Baike, its AI answer, images, goods ...) and its related
+   *   searches. For a popular term the first page can be all cards, with
+   *   `results` empty.
    * @throws AuthenticationError - If the API key is invalid.
    * @throws ValidationError - If the parameters are invalid.
    */
   async search(query: string, options: BaiduSearchParams = {}): Promise<BaiduSearchResponse> {
-    return this.client.request<BaiduSearchResponse>("/v1/baidu/search", {
+    const response = await this.client.request<BaiduSearchResponse>("/v1/baidu/search", {
       params: {
         query,
         page: options.page,
@@ -75,6 +78,8 @@ export class BaiduClient {
         time_to: options.timeTo,
       },
     });
+    // An answer without the key (the cards switched off on the API) still has the list.
+    return Array.isArray(response.cards) ? response : { ...response, cards: [] };
   }
 
   /**
