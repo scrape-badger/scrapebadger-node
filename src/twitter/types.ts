@@ -24,6 +24,9 @@ export type TrendCategory = "trending" | "for_you" | "news" | "sports" | "entert
  */
 export type CommunityTweetType = "Top" | "Latest" | "Media";
 
+/** Tab of the search of tweets across communities: ranked by X, or most recent first */
+export type CommunitySearchTweetType = "Top" | "Latest";
+
 // =============================================================================
 // Nested Types
 // =============================================================================
@@ -281,6 +284,19 @@ export interface Tweet {
   // Source
   /** Client used to post the tweet */
   source?: string;
+}
+
+/**
+ * A tweet found by a search across communities, with its community.
+ *
+ * Everything a {@link Tweet} has, plus the community the tweet was posted in.
+ * Pass `community_id` to `communities.getDetail()` or `communities.getTweets()`.
+ */
+export interface CommunityTweet extends Tweet {
+  /** ID of the community the tweet was posted in; null for the rare result X returns without a community */
+  community_id: string | null;
+  /** Name of that community */
+  community_name: string | null;
 }
 
 /**

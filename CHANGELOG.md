@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.85.0] - 2026-11-30
+
+### Added
+- **`twitter.communities.searchTweetsAcrossCommunities(query, { tweetType, count, cursor })`**: search tweets posted in communities, across every community (`GET /v1/twitter/communities/search_tweets`, the Top and Latest tabs of X's community search page). Returns `PaginatedResponse<CommunityTweet>`. `tweetType` is `"Top"` (default) or `"Latest"`. (SCR-756)
+- **`twitter.communities.searchTweetsAcrossCommunitiesAll(query, { tweetType, count, maxItems })`**: the same search with automatic pagination.
+- **`CommunityTweet`**: a `Tweet` with `community_id` and `community_name`, the community the tweet was posted in. Pass the id to `communities.getDetail()` or `communities.getTweets()`. Both are `null` for the rare result X returns without a community.
+- **`CommunitySearchTweetType`**: `"Top" | "Latest"`.
+- `communities.search()` finds communities by name and `communities.searchTweets(communityId, query)` searches inside one community; both are unchanged.
+
 ## [0.84.0] - 2026-11-29
 
 ScrapeBadger replaced rate-limit tiers and per-minute limits with one number per account: **max concurrency**, how many requests the account may run at the same time across all of its API keys. There is no per-minute limit any more. (SCR-736)

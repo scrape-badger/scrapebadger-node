@@ -100,6 +100,15 @@ const tweets = await client.twitter.communities.getTweets("123456", {
 
 // Search communities
 const communities = await client.twitter.communities.search("python developers");
+
+// Search tweets across every community (X's Top and Latest tabs).
+// Each tweet names the community it was posted in.
+const page = await client.twitter.communities.searchTweetsAcrossCommunities("web scraping", {
+  tweetType: "Latest",
+});
+for (const tweet of page.data) {
+  console.log(tweet.community_id, tweet.community_name, tweet.text);
+}
 ```
 
 ### Trends
