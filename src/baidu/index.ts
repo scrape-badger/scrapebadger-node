@@ -13,6 +13,7 @@ export { BaiduClient } from "./client.js";
 export type {
   // Web search
   BaiduOrganicResult,
+  BaiduCard,
   BaiduRelatedSearch,
   BaiduSearchResponse,
   // News

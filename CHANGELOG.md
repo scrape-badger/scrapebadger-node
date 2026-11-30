@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.86.0] - 2026-12-01
+
+### Added
+- **`baidu.search()` returns Baidu's own cards in `BaiduSearchResponse.cards`.** Baidu mixes its own cards (Baike, its AI answer, images, goods, notes, a map, latest news ...) with the organic results, and for a popular term they can fill the whole first page, which used to come back as an empty `results`. Each `BaiduCard` has `position`, `type`, `title`, `url`, `baidu_url` and `snippet`; every field can be `null`.
+- **`BaiduCard.position` is Baidu's number for the place on the page.** Organic results and cards share that numbering (1-10 on page 1, 11-20 on page 2). `BaiduOrganicResult.position` is unchanged, the rank among the organic results, so the two are not the same sequence.
+- **`BaiduCard.type`** is Baidu's template name as it is in the page, e.g. `bk_polysemy` (Baike), `new_baikan_index` (the AI answer), `image_grid_san` (images).
+- `results` and every other field are unchanged. `cards` is always an array: empty on an answer that has none.
+
 ## [0.85.0] - 2026-11-30
 
 ### Added

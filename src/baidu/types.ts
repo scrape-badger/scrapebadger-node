@@ -44,6 +44,38 @@ export interface BaiduOrganicResult {
   tpl: string | null;
 }
 
+/**
+ * One of Baidu's own cards on a web SERP.
+ *
+ * Baidu mixes its own cards (Baike, its AI answer, images, goods, notes, a
+ * map, latest news ...) with the organic results, and for a popular term they
+ * can fill the whole first page. Every card is read the same way, whatever its
+ * template.
+ */
+export interface BaiduCard {
+  /**
+   * Baidu's number for the card's place on the page. Organic results and cards
+   * share this numbering (1-10 on page 1, 11-20 on page 2), so it is NOT
+   * comparable with `BaiduOrganicResult.position`, which is the rank among the
+   * organic results only.
+   */
+  position: number | null;
+  /**
+   * Baidu's template name for the card, as it is in the page, e.g.
+   * `bk_polysemy` (Baike), `new_baikan_index` (the AI answer),
+   * `image_grid_san` (images).
+   */
+  type: string | null;
+  /** The card's heading. */
+  title: string | null;
+  /** The real target URL when the page gives one, otherwise the same link as `baidu_url`. */
+  url: string | null;
+  /** The heading's own link, usually Baidu's `baidu.com/link?url=...` tracking redirect. */
+  baidu_url: string | null;
+  /** The card's summary text, when it has one. Lists and grids (images, goods, notes) have none. */
+  snippet: string | null;
+}
+
 /** One of Baidu's related-search suggestions. */
 export interface BaiduRelatedSearch {
   /** The suggested query. */
@@ -64,6 +96,11 @@ export interface BaiduSearchResponse {
   total_results: number | null;
   /** Organic results on this page. */
   results: BaiduOrganicResult[];
+  /**
+   * Baidu's own cards on this page, in page order. For a popular term the page
+   * can be all cards and `results` empty. Always an array.
+   */
+  cards: BaiduCard[];
   /** Baidu's related-search suggestions. */
   related_searches: BaiduRelatedSearch[];
   /** The baidu.com URL that was fetched. */
