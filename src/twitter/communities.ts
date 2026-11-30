@@ -12,7 +12,14 @@ import type {
 } from "../internal/pagination.js";
 import { createPaginatedResponse, paginate } from "../internal/pagination.js";
 import type { PageResult } from "../internal/pagination.js";
-import type { Community, CommunityMember, CommunityTweetType, Tweet } from "./types.js";
+import type {
+  Community,
+  CommunityMember,
+  CommunitySearchTweetType,
+  CommunityTweet,
+  CommunityTweetType,
+  Tweet,
+} from "./types.js";
 
 /**
  * Client for Twitter communities endpoints.
@@ -256,6 +263,78 @@ export class CommunitiesClient {
       { params: { query, count: options.count ?? 20, cursor: options.cursor } }
     );
     return createPaginatedResponse(response.data ?? [], response.next_cursor);
+  }
+
+  /**
+   * Search tweets posted in communities, across every community.
+   *
+   * These are the Top and Latest tabs of X's community search page. Each tweet
+   * names the community it was posted in (`community_id`, `community_name`),
+   * so a keyword leads to the communities that talk about it. `search()` finds
+   * communities by name; `searchTweets()` searches inside one community.
+   *
+   * @param query - Search query string.
+   * @param options - `tweetType` is the tab to read ("Top" by default, or
+   *   "Latest"); `count` is the number of tweets to ask for (X decides the page
+   *   size, usually 10 to 25); `cursor` is the `nextCursor` of the previous page.
+   * @returns Paginated response containing tweets with their community.
+   *
+   * @example
+   * ```typescript
+   * const page = await client.twitter.communities.searchTweetsAcrossCommunities(
+   *   "web scraping",
+   *   { tweetType: "Latest" }
+   * );
+   * for (const tweet of page.data) {
+   *   console.log(tweet.community_id, tweet.community_name, tweet.text);
+   * }
+   * ```
+   */
+  async searchTweetsAcrossCommunities(
+    query: string,
+    options: PaginationOptions & { tweetType?: CommunitySearchTweetType; count?: number } = {}
+  ): Promise<PaginatedResponse<CommunityTweet>> {
+    const response = await this.client.request<{ data?: CommunityTweet[]; next_cursor?: string }>(
+      "/v1/twitter/communities/search_tweets",
+      {
+        params: {
+          query,
+          tweet_type: options.tweetType ?? "Top",
+          count: options.count ?? 20,
+          cursor: options.cursor,
+        },
+      }
+    );
+    return createPaginatedResponse(response.data ?? [], response.next_cursor);
+  }
+
+  /**
+   * Iterate through tweets found across communities with automatic pagination.
+   *
+   * @param query - Search query string.
+   * @param options - `tweetType` ("Top" or "Latest"), `count`, and `maxItems`
+   *   to stop after that many tweets.
+   * @yields Tweets with the community each was posted in.
+   */
+  async *searchTweetsAcrossCommunitiesAll(
+    query: string,
+    options: IteratorOptions & { tweetType?: CommunitySearchTweetType } = {}
+  ): AsyncGenerator<CommunityTweet, void, undefined> {
+    const fetchPage = async (cursor?: string): Promise<PageResult<CommunityTweet>> => {
+      const data = await this.client.request<{
+        data?: CommunityTweet[];
+        next_cursor?: string;
+      }>("/v1/twitter/communities/search_tweets", {
+        params: {
+          query,
+          tweet_type: options.tweetType ?? "Top",
+          count: options.count ?? 20,
+          cursor,
+        },
+      });
+      return { response: createPaginatedResponse(data.data ?? [], data.next_cursor) };
+    };
+    yield* paginate(fetchPage, options);
   }
 
   /**

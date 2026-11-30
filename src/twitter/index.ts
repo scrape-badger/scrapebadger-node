@@ -21,6 +21,7 @@ export type {
   QueryType,
   TrendCategory,
   CommunityTweetType,
+  CommunitySearchTweetType,
   // Nested types
   Media,
   PollOption,
@@ -31,6 +32,7 @@ export type {
   TweetPlace,
   // Core types
   Tweet,
+  CommunityTweet,
   User,
   UserAbout,
   UserIds,
