@@ -1,15 +1,9 @@
 /**
- * Google Shopping API client — search and product detail.
+ * Google Shopping API client — search and seller offers.
  */
 
 import type { BaseClient } from "../internal/client.js";
-import type {
-  GoogleResponse,
-  ShoppingClickParams,
-  ShoppingOffersParams,
-  ShoppingProductParams,
-  ShoppingSearchParams,
-} from "./types.js";
+import type { GoogleResponse, ShoppingOffersParams, ShoppingSearchParams } from "./types.js";
 
 /**
  * Client for Google Shopping endpoints.
@@ -36,26 +30,6 @@ export class ShoppingClient {
   /** Search Google Shopping for products. */
   async search(params: ShoppingSearchParams): Promise<GoogleResponse> {
     return this.client.request<GoogleResponse>("/v1/google/shopping/search", {
-      params: { ...params },
-    });
-  }
-
-  /** Fetch the Google Shopping product detail page by `product_id`. */
-  async product(params: ShoppingProductParams): Promise<GoogleResponse> {
-    return this.client.request<GoogleResponse>("/v1/google/shopping/product", {
-      params: { ...params },
-    });
-  }
-
-  /**
-   * Resolve the direct merchant URL for a Shopping product tile via
-   * Google's "I'm Feeling Lucky" redirect (scoped to the card's `source`
-   * merchant via the `site:` operator). You only pay for the call when
-   * you actually want the merchant link — no bulk enrichment of every
-   * tile.
-   */
-  async click(params: ShoppingClickParams): Promise<GoogleResponse> {
-    return this.client.request<GoogleResponse>("/v1/google/shopping/product/click", {
       params: { ...params },
     });
   }

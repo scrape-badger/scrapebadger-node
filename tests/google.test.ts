@@ -756,30 +756,11 @@ describe("ShoppingClient", () => {
     expect(url.searchParams.get("sort_by")).toBe("price_low");
   });
 
-  it("product uses the product endpoint", async () => {
-    mockFetch({ product: {} });
-    const client = makeClient();
-    await client.google.shopping.product({ product_id: "abc123" });
-    const url = capturedUrl();
-    expect(url.pathname).toBe("/v1/google/shopping/product");
-    expect(url.searchParams.get("product_id")).toBe("abc123");
-  });
-
-  it("click resolves via /shopping/product/click", async () => {
-    mockFetch({ merchant_url: "https://www.razer.com/x" });
-    const client = makeClient();
-    const response = await client.google.shopping.click({
-      title: 'Razer Blade 14"',
-      source: "Razer.com",
-      q: "gaming laptop",
-      product_id: "pid123",
-    });
-    const url = capturedUrl();
-    expect(url.pathname).toBe("/v1/google/shopping/product/click");
-    expect(url.searchParams.get("title")).toBe('Razer Blade 14"');
-    expect(url.searchParams.get("source")).toBe("Razer.com");
-    expect(url.searchParams.get("product_id")).toBe("pid123");
-    expect(response.merchant_url).toBe("https://www.razer.com/x");
+  it("has no methods for the retired product and click endpoints", () => {
+    // /v1/google/shopping/product and /product/click were retired (404).
+    const shopping = makeClient().google.shopping as unknown as Record<string, unknown>;
+    expect(shopping.product).toBeUndefined();
+    expect(shopping.click).toBeUndefined();
   });
 
   it("offers resolves a barcode via /shopping/offers", async () => {

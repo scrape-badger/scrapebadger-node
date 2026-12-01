@@ -34,12 +34,12 @@ import { VideosClient } from "./videos.js";
  * const places = await client.google.maps.search({ q: "coffee shops sf" });
  * const products = await client.google.shopping.search({ q: "laptop" });
  *
- * // Per-product merchant URL enrichment
- * const enriched = await client.google.shopping.click({
- *   title: (products.results as any[])[0].title,
- *   source: (products.results as any[])[0].source,
+ * // Product detail with merchant offers
+ * const detail = await client.google.products.detail({
+ *   product_id: (products.results as any[])[0].gpcid,
+ *   q: "laptop",
+ *   include_offers: true,
  * });
- * console.log(enriched.merchant_url);
  *
  * // New in v0.3: Shorts, Flights, and Scholar depth
  * const shorts = await client.google.shorts.search({ q: "cooking hacks" });
@@ -69,7 +69,7 @@ export class GoogleClient {
   readonly trends: TrendsClient;
   /** Google Jobs. */
   readonly jobs: JobsClient;
-  /** Google Shopping — search, details, click enrichment. */
+  /** Google Shopping — search and seller offers by barcode or catalog id. */
   readonly shopping: ShoppingClient;
   /** Google Patents — search and document details. */
   readonly patents: PatentsClient;
