@@ -259,7 +259,7 @@ for (const job of jobs.jobs as any[]) {
 }
 ```
 
-### Shopping (Search + Product Detail + Merchant URL Enrichment)
+### Shopping (Search + Seller Offers + Product Detail)
 
 ```typescript
 // Step 1: search
@@ -276,23 +276,20 @@ for (const p of products.results as any[]) {
   );
 }
 
-// Step 2: per-product merchant URL enrichment (billed per call)
-// Google has removed direct merchant links from organic Shopping HTML.
-// The click endpoint uses an "I'm Feeling Lucky" redirect (scoped to
-// the card's source merchant via the site: operator) to materialize
-// the real product page URL. Mirrors 
-// immersive product link pattern.
+// Step 2: full product detail with merchant offers. Pass the tile's
+// gpcid plus the query that surfaced it.
 const first = (products.results as any[])[0];
-const enriched = await client.google.shopping.click({
-  title: first.title,
-  source: first.source,       // scope: "site:walmart.com"
-  product_id: first.product_id,
+const detail = await client.google.products.detail({
+  product_id: first.gpcid,
+  q: "laptop",
+  include_offers: true,
 });
-console.log("Merchant URL:", enriched.merchant_url);
-// https://www.walmart.com/ip/Lenovo-IdeaPad-5-16IRU9-...
 
-// Get detailed product information + seller list
-const detail = await client.google.shopping.product({ product_id: first.product_id });
+// Multi-seller prices by the tile's catalog_id.
+const byCatalog = await client.google.shopping.offers({
+  catalog_id: first.catalog_id,
+  gl: "us",
+});
 
 // Resolve a product by barcode (GTIN-8/UPC-A/EAN-13/GTIN-14) and return
 // its multi-seller Google Shopping offers. 422 for an invalid/checksum-
@@ -428,7 +425,7 @@ responses (`GoogleAdsSearchResponse`, `GoogleAdsAdvertisersResponse`, …).
 | `client.google.hotels` | Hotels: search, details |
 | `client.google.trends` | Trends: interest, regions, related, trending |
 | `client.google.jobs` | Job listings search |
-| `client.google.shopping` | Shopping: search, product, click enrichment, barcode offers |
+| `client.google.shopping` | Shopping: search, seller offers by barcode or catalog id |
 | `client.google.patents` | Patents: search, detail |
 | `client.google.scholar` | Academic paper search |
 | `client.google.autocomplete` | Search suggestion lookup |
@@ -463,9 +460,7 @@ responses (`GoogleAdsSearchResponse`, `GoogleAdsAdvertisersResponse`, …).
 | `trends` | `trending(params?)` | Real-time trending |
 | `jobs` | `search(params)` | Job listings |
 | `shopping` | `search(params)` | Product search |
-| `shopping` | `product(params)` | Product detail + sellers |
-| `shopping` | `click(params)` | Merchant URL enrichment |
-| `shopping` | `offers(params)` | Barcode → multi-seller offers |
+| `shopping` | `offers(params)` | Barcode or catalog id → multi-seller offers |
 | `patents` | `search(params)` | Patent search |
 | `patents` | `detail(params)` | Patent document |
 | `scholar` | `search(params)` | Academic papers |
@@ -511,8 +506,6 @@ import type {
   TrendsTrendingParams,
   JobsSearchParams,
   ShoppingSearchParams,
-  ShoppingProductParams,
-  ShoppingClickParams,
   ShoppingOffersParams,
   PatentsSearchParams,
   PatentsDetailParams,
@@ -538,17 +531,6 @@ import type {
 | `min_price` | `number` | Minimum price filter |
 | `max_price` | `number` | Maximum price filter |
 | `sort_by` | `"price_low" \| "price_high" \| "rating" \| "reviews"` | Sort order |
-
-### ShoppingClickParams
-
-| Field | Type | Description |
-|---|---|---|
-| `title` | `string` | Exact product title from a search result (required) |
-| `source` | `string?` | Merchant source name (e.g. `"Walmart"`) — scopes the lookup via `site:` operator |
-| `q` | `string?` | Original search query — improves disambiguation |
-| `product_id` | `string?` | Stable product_id from the search result |
-| `gl` | `string?` | Country code |
-| `hl` | `string?` | Language code |
 
 ### GoogleSearchParams
 
@@ -586,7 +568,6 @@ import type {
 | `ads/advertisers`, `ads/advertiser`, `ads/creative` | **15** |
 | `ads/search` | **25** |
 | `ads/advertisers` with `fuzzy=true` (billed as 3 lookups) | **45** |
-| `shopping/product`, `shopping/product/click` | **1** |
 | `resolve` (`POST /v1/google/resolve`) | **0** |
 | Failed requests | **0** |
 
@@ -600,14 +581,6 @@ Google deployed **SearchGuard** in January 2025 — a JavaScript challenge that 
 2. On SearchGuard detection, a `patchright` browser warmup solves the challenge
 3. Subsequent requests reuse the warm cookies for speed
 4. On 429 or CAPTCHA, the cached residential proxy session is invalidated to rotate the exit IP (up to 3 rotations per request)
-
-## Shopping Click Enrichment — Why It Exists
-
-Google has removed direct merchant URLs from organic Shopping HTML — clicking a product card in the real Shopping UI opens a JavaScript modal that only fetches merchant info when you click "Visit site". Capturing that flow in a single synchronous scrape is impractical (~60-90s for 50 products).
-
-Instead, the `shopping.click()` method exposes per-product merchant URL resolution as an **on-demand call** using Google's "I'm Feeling Lucky" redirect (`btnI=1`), scoped to the card's `source` merchant via a `site:` operator. You only pay for enrichment when you actually need the link — per-call credit cost is configured per-endpoint by admins (query `/public/pricing` for the live rate).
-
-Known source → domain mappings include: Walmart, Best Buy, Amazon, Target, eBay, Newegg, Costco, Home Depot, Lowe's, Staples, Office Depot, Micro Center, Adorama, B&H Photo-Video-Pro Audio, HP, Dell, Lenovo, Apple, Razer, Asus, Acer, HyperX, MSI, Samsung. When the source is not in the map, the endpoint falls back to a bare-title query.
 
 See the [full API documentation](https://docs.scrapebadger.com) for complete details on every endpoint and parameter.
 

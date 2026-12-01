@@ -438,30 +438,6 @@ export interface ShoppingSearchParams {
 }
 
 /**
- * Params for `/v1/google/shopping/product` — Google Shopping product
- * detail page lookup.
- */
-export interface ShoppingProductParams {
-  product_id: string;
-  gl?: string;
-  hl?: string;
-  domain?: string;
-}
-
-/**
- * Params for `/v1/google/shopping/product/click` — resolve the direct
- * merchant URL for a Shopping product tile. Uses Google's "I'm Feeling
- * Lucky" redirect scoped to the card's `source` merchant via the
- * `site:` operator.
- */
-export interface ShoppingClickParams {
-  title: string;
-  source: string;
-  q: string;
-  product_id?: string;
-}
-
-/**
  * Params for `/v1/google/shopping/offers` — multi-seller Google Shopping
  * offers for a product identified by `barcode` (GTIN-8/UPC-A/EAN-13/GTIN-14,
  * resolved via Google web search first) OR by its Google Shopping
