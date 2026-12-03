@@ -74,8 +74,9 @@ Search does not accept it.
 Google can return a result's `link` as a redirect
 (`https://www.google.com/goto?url=...`) instead of the result's own URL. It
 also limits how fast the links of one result page can be followed. In
-`search()` and `light()` responses, each `organic_results` item has two fields
-for this:
+`search()` responses, each `organic_results` item has two fields for this
+(`light()` results always have the result's own URL in `link`, so they need no
+resolving):
 
 | Field | Type | Description |
 |---|---|---|
@@ -147,6 +148,85 @@ const { results: rows, retry_after_seconds } = await client.google.search.resolv
   `Retry-After`. The SDK retries it like any other 503 and then throws
   `ServerError`. Try again later.
 - Resolving costs 0 credits.
+
+### Light Search
+
+`light()` calls `GET /v1/google/light/search`: web results only, each with its
+own URL in `link`. It costs 10 credits per successful request (full Search
+costs 20) and typically answers in about a second. It takes the same params as
+`search()`, without `mode` and `expand_related_questions`, and returns a typed
+`GoogleLightResponse`.
+
+```typescript
+import { ScrapeBadger, type GoogleLightResponse } from "scrapebadger";
+
+const client = new ScrapeBadger({ apiKey: "your-api-key" });
+
+const serp: GoogleLightResponse = await client.google.search.light({
+  q: "python 3.13",
+  num: 20,
+});
+for (const r of serp.organic_results) {
+  console.log(r.position, r.title, r.link);
+}
+```
+
+The response is small. Fields without a value are left out (there are no
+`null`s):
+
+```json
+{
+  "search_parameters": {
+    "gl_requested": "us",
+    "domain_requested": "google.com",
+    "google_parameters": {"q": "python 3.13", "gl": "us", "hl": "en", "num": "10"}
+  },
+  "search_metadata": {
+    "requested_device": "desktop",
+    "custom_user_agent": false,
+    "serp_quality": "ok",
+    "organic_results_source": "lightweight"
+  },
+  "search_information": {
+    "query_displayed": "python 3.13",
+    "url": "https://www.google.com/search?q=python+3.13&gl=us&hl=en&num=10"
+  },
+  "organic_results": [
+    {
+      "position": 1,
+      "title": "What's New In Python 3.13",
+      "link": "https://docs.python.org/3/whatsnew/3.13.html",
+      "displayed_link": "https://docs.python.org › whatsnew",
+      "snippet": "This article explains the new features in Python 3.13, compared to 3.12.",
+      "rank": 1,
+      "page_rank": 1
+    }
+  ],
+  "pagination": {"current": "1"}
+}
+```
+
+| Field | Notes |
+|---|---|
+| `search_parameters` | `gl_requested` (when the request has `gl`), `domain_requested` and `google_parameters` (always `q`, `gl`, `hl`, `num`; `start`, `safe`, `tbs`, `lr`, `cr`, `nfpr`, `filter`, `uule` and the `as_*` params when given). `location_requested`, `location_resolved`, `uule_requested`, `lat`, `lon` and `radius` only when the request has them. |
+| `search_metadata` | `requested_device` (the `device` you sent, default `"desktop"`), `custom_user_agent` (whether `user_agent` was sent), `serp_quality` (`"ok"`), `organic_results_source` (`"lightweight"`). |
+| `search_information` | `query_displayed`, and `url`: the Google search URL for the query. |
+| `organic_results` | `position`, `title`, `link`, `displayed_link`, `snippet`, `rank`, `page_rank`. `rank` and `page_rank` equal `position`. `displayed_link` and `snippet` can be missing on a result. `[]` when Google has no results for the query. |
+| `pagination` | `current`: the page number, as a string. |
+
+- `num` can be 1 to 100. `site:` and `inurl:` work in `q`. `location`, `uule`,
+  `lat`/`lon`/`radius`, `gl`, `hl`, `start`, `safe`, `tbs`, `lr`, `cr`, `nfpr`,
+  `filter` and the `as_*` params all apply.
+- `device` and `user_agent` are accepted and echoed in `search_metadata`, but
+  they do not change Light results.
+- `output: "html"` returns Google's results page HTML as a string.
+- Ads, Knowledge Graph, AI Overview, People Also Ask, local pack, news, videos
+  and related searches are not on Light. Use `search()` for them. `tbm`, a
+  `udm` other than `"14"`/`"web"`, `ludocid`, `lsig`, `kgmid`, `ibp` and `uds`
+  throw `ValidationError` (422) on Light.
+- When results could not be fetched this time, the API answers 503 with
+  `Retry-After: 1`. It is not billed. The SDK retries it, then throws
+  `ServerError`.
 
 ### Maps (Search, Place, Reviews, Photos, Posts)
 
@@ -442,6 +522,7 @@ responses (`GoogleAdsSearchResponse`, `GoogleAdsAdvertisersResponse`, …).
 | Sub-client | Method | Description |
 |---|---|---|
 | `search` | `search(params)` | Web search with 21 parameters |
+| `search` | `light(params)` | Light Search: web results only, each with its own URL (returns `GoogleLightResponse`) |
 | `search` | `resolve(params)` | Resolve 1 to 25 result links in one call (returns `GoogleResolveResponse`) |
 | `search` | `resolveAll(results, options?)` | Resolve every link in a result list, polling until done or `maxWaitMs` (returns the rows) |
 | `maps` | `search(params)` | Place search by query |
@@ -476,7 +557,7 @@ responses (`GoogleAdsSearchResponse`, `GoogleAdsAdvertisersResponse`, …).
 | `ads` | `advertiser(params)` | Disclosed spend and ad mix |
 | `ads` | `creative(params)` | One creative with variations |
 
-All methods are async and return `Promise<GoogleResponse>` (aliased as `Record<string, unknown>`). Cast to your own types as needed.
+All methods are async and return `Promise<GoogleResponse>` (aliased as `Record<string, unknown>`), except where the table names a typed response (`search.light()` returns `GoogleLightResponse`). Cast to your own types as needed.
 
 ## Types
 
@@ -485,6 +566,12 @@ All parameter types are strictly typed via TypeScript interfaces. The full list 
 ```typescript
 import type {
   GoogleSearchParams,
+  GoogleLightResponse,
+  GoogleLightSearchParameters,
+  GoogleLightSearchMetadata,
+  GoogleLightSearchInformation,
+  GoogleLightOrganicResult,
+  GoogleLightPagination,
   GoogleResolveParams,
   GoogleResolveItem,
   GoogleResolvedItem,

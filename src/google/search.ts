@@ -4,6 +4,7 @@
 
 import type { BaseClient } from "../internal/client.js";
 import type {
+  GoogleLightResponse,
   GoogleResolveAllOptions,
   GoogleResolveItem,
   GoogleResolveParams,
@@ -93,24 +94,51 @@ export class SearchClient {
   }
 
   /**
-   * Google Light Search — organic results + related searches only.
+   * Google Light Search: organic results only, each with its own URL.
    *
-   * Calls the dedicated `/v1/google/light/search` endpoint, billed at the
-   * Light rate (half of full {@link search}; query `/public/pricing` for the
-   * live rate). Skips ads, Knowledge Graph, AI Overview, People Also Ask,
-   * local pack, news, inline videos, and shopping blocks. Has a 12-second
-   * processing budget; past it the API returns `503` with
-   * `Retry-After: 60`. Light cannot be upgraded to full Search, so
-   * `ai_overview` is not sent; AI Overview and People Also Ask answers
-   * (`expand_related_questions`) need {@link search}.
+   * Calls `GET /v1/google/light/search`. Costs 10 credits per successful
+   * request; failed requests (5xx) are not billed. A typical answer takes
+   * about a second.
    *
-   * Returns `{ search_information, organic_results, related_searches,
-   * pagination }`. As in {@link search}, an organic result whose `link` is
-   * still a Google redirect has `link_token` and `retry_after_seconds`.
+   * Every organic result's `link` is the result's own URL. Light does not
+   * return Google redirect links, so Light results have no `link_token` and
+   * need no {@link resolveAll}.
+   *
+   * Returns a {@link GoogleLightResponse} (with `output: "html"`, Google's
+   * results page HTML as a string). Fields without a value are left out, so
+   * there are no `null`s:
+   * - `search_parameters`: `gl_requested`, `domain_requested`,
+   *   `google_parameters` (the Google parameters the query was sent with),
+   *   and the location fields when the request has them.
+   * - `search_metadata`: `requested_device`, `custom_user_agent`,
+   *   `serp_quality` (`"ok"`), `organic_results_source` (`"lightweight"`).
+   * - `search_information`: `query_displayed`, `url` (the Google search URL).
+   * - `organic_results`: `position`, `title`, `link`, `displayed_link`,
+   *   `snippet`, `rank`, `page_rank`. `displayed_link` and `snippet` can be
+   *   missing. `[]` when Google has no results for the query.
+   * - `pagination`: `current`, the page number as a string.
+   *
+   * `num` can be 1 to 100, and `site:` / `inurl:` work in `q`. Location,
+   * `gl`, `hl`, `start`, `safe`, `tbs`, `lr`, `cr`, `nfpr`, `filter` and the
+   * `as_*` parameters all apply. `device` and `user_agent` are accepted and
+   * echoed in `search_metadata` but do not change Light results.
+   *
+   * Light returns web results only. Related searches, ads, Knowledge Graph,
+   * AI Overview, People Also Ask, local pack, news and videos are not on
+   * Light; use {@link search} for them. `ai_overview` is not sent.
+   *
+   * @throws ValidationError - 422 for `tbm`, a `udm` other than `"14"` /
+   *   `"web"`, `ludocid`, `lsig`, `kgmid`, `ibp` or `uds`.
+   * @throws ServerError - 503 with `Retry-After: 1` when the results could not
+   *   be fetched this time. It is not billed. The SDK retries it first, like
+   *   other 5xx.
    *
    * @example
    * ```typescript
-   * const lite = await client.google.search.light({ q: "python 3.13" });
+   * const serp = await client.google.search.light({ q: "python 3.13", num: 20 });
+   * for (const r of serp.organic_results) {
+   *   console.log(r.position, r.title, r.link);
+   * }
    * ```
    */
   async light(
@@ -118,17 +146,17 @@ export class SearchClient {
   ): Promise<string>;
   async light(
     params: Omit<GoogleSearchParams, "mode" | "expand_related_questions"> & { output?: "json" }
-  ): Promise<GoogleResponse>;
+  ): Promise<GoogleLightResponse>;
   async light(
     params: Omit<GoogleSearchParams, "mode" | "expand_related_questions">
-  ): Promise<GoogleResponse | string>;
+  ): Promise<GoogleLightResponse | string>;
   async light(
     params: Omit<GoogleSearchParams, "mode" | "expand_related_questions">
-  ): Promise<GoogleResponse | string> {
+  ): Promise<GoogleLightResponse | string> {
     // Strip the full-Search controls even when an untyped caller passes them.
     const light: Record<string, string | number | boolean | undefined> = { ...params };
     for (const key of FULL_SEARCH_ONLY) delete light[key];
-    return this.client.request<GoogleResponse | string>("/v1/google/light/search", {
+    return this.client.request<GoogleLightResponse | string>("/v1/google/light/search", {
       params: light,
     });
   }
