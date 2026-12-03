@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.88.0] - 2026-12-03
+
+### Changed
+- **`google.search.light()` returns each result's own URL and a smaller response.** This follows the Light Search API change (SCR-774). Every `organic_results` item's `link` is the result's own URL. Light no longer returns Google redirect links, so Light results have no `link_token` or `retry_after_seconds`, and there is nothing to pass to `resolve()` or `resolveAll()`. Fields without a value are left out of the response, so there are no `null`s. A typical answer takes about a second. The price is unchanged: 10 credits per successful request.
+- **`light()` now returns the typed `GoogleLightResponse`** (`string` with `output: "html"`, `GoogleLightResponse | string` when `output` is not known), instead of the untyped `GoogleResponse`. Its params are unchanged. Code that read fields Light no longer returns, such as `related_searches`, now fails to compile; the API no longer returns those fields.
+- The Light response has `search_parameters` (`gl_requested`, `domain_requested`, `google_parameters`, and the location fields when the request has them), `search_metadata` (`requested_device`, `custom_user_agent`, `serp_quality`, `organic_results_source`), `search_information` (`query_displayed`, `url`), `organic_results` (`position`, `title`, `link`, `displayed_link`, `snippet`, `rank`, `page_rank`) and `pagination` (`current`, a string). `displayed_link` and `snippet` can be missing on a result, and `gl_requested` is left out when the request has no `gl`.
+- Removed from the Light response:
+  - `related_searches`.
+  - `search_information`: `total_results`, `time_taken`, `organic_results_state`.
+  - On each organic result: `highlighted_keywords`, `source`, `favicon`, `sitelinks`, `inline_sitelinks`, `date`, `rich_snippet`, `read_more_link`, `link_token`, `retry_after_seconds`.
+  - `pagination`: `next`, `total_results`, `total_pages`, `page_no`.
+  - The diagnostic fields in `search_metadata`, such as `fetch_source`.
+
+  `google.search.search()` still has all of these, and its results still carry `link_token`.
+- `light()`'s JSDoc and the Google guide (new "Light Search" section) describe the new response, the 422 for `tbm`, a `udm` other than `"14"`/`"web"`, `ludocid`, `lsig`, `kgmid`, `ibp` and `uds`, and the 503 with `Retry-After: 1` (not billed) when results could not be fetched. `device` and `user_agent` are accepted but do not change Light results.
+
+### Added
+- Exported types `GoogleLightResponse`, `GoogleLightSearchParameters`, `GoogleLightSearchMetadata`, `GoogleLightSearchInformation`, `GoogleLightOrganicResult` and `GoogleLightPagination`.
+
 ## [0.87.0] - 2026-12-01
 
 ### Removed

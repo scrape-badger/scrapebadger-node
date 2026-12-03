@@ -5,10 +5,14 @@
  * the correct path and query params.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from "vitest";
 import { ScrapeBadger } from "../src/client.js";
 import { ValidationError } from "../src/internal/exceptions.js";
-import type { AiModeLocation } from "../src/index.js";
+import type {
+  AiModeLocation,
+  GoogleLightOrganicResult,
+  GoogleLightResponse,
+} from "../src/index.js";
 import { GoogleClient } from "../src/google/client.js";
 import { SearchClient as GoogleSearchClient } from "../src/google/search.js";
 import { MapsClient } from "../src/google/maps.js";
@@ -184,6 +188,71 @@ describe("SearchClient", () => {
     expect(url.searchParams.has("mode")).toBe(false);
     expect(url.searchParams.has("ai_overview")).toBe(false);
     expect(url.searchParams.has("expand_related_questions")).toBe(false);
+  });
+
+  // A Light answer in the condensed shape: fields without a value are left out.
+  const LIGHT_ANSWER: GoogleLightResponse = {
+    search_parameters: {
+      gl_requested: "us",
+      domain_requested: "google.com",
+      google_parameters: { q: "vinted api", gl: "us", hl: "en", num: "10" },
+    },
+    search_metadata: {
+      requested_device: "desktop",
+      custom_user_agent: false,
+      serp_quality: "ok",
+      organic_results_source: "lightweight",
+    },
+    search_information: {
+      query_displayed: "vinted api",
+      url: "https://www.google.com/search?q=vinted+api&gl=us&hl=en&num=10",
+    },
+    organic_results: [
+      {
+        position: 1,
+        title: "Vinted API",
+        link: "https://example.org/vinted-api",
+        displayed_link: "https://example.org \u203a vinted-api",
+        snippet: "Search Vinted listings as JSON.",
+        rank: 1,
+        page_rank: 1,
+      },
+      // displayed_link and snippet can be missing on a result.
+      { position: 2, title: "Example", link: "https://example.com/", rank: 2, page_rank: 2 },
+    ],
+    pagination: { current: "1" },
+  };
+
+  it("light() returns the condensed answer typed as GoogleLightResponse", async () => {
+    mockFetch(LIGHT_ANSWER);
+    const serp = await makeClient().google.search.light({ q: "vinted api" });
+    expectTypeOf(serp).toEqualTypeOf<GoogleLightResponse>();
+    expectTypeOf(serp.organic_results).toEqualTypeOf<GoogleLightOrganicResult[]>();
+    expectTypeOf(serp.organic_results[0]!.link).toEqualTypeOf<string>();
+    expectTypeOf(serp.organic_results[0]!.snippet).toEqualTypeOf<string | undefined>();
+    expectTypeOf(serp.pagination.current).toEqualTypeOf<string>();
+    // @ts-expect-error related_searches is not on Light
+    expect(serp.related_searches).toBeUndefined();
+
+    expect(serp).toEqual(LIGHT_ANSWER);
+    expect(serp.organic_results.map((r) => r.link)).toEqual([
+      "https://example.org/vinted-api",
+      "https://example.com/",
+    ]);
+    const url = capturedUrl();
+    expect(url.pathname).toBe("/v1/google/light/search");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ q: "vinted api" });
+  });
+
+  it("light() is typed as a string for output html and a union otherwise", () => {
+    const search = makeClient().google.search;
+    type Params = Omit<Parameters<typeof search.light>[0], "output">;
+    const html = (p: Params & { output: "html" }) => search.light(p);
+    const json = (p: Params & { output?: "json" }) => search.light(p);
+    const either = (p: Params & { output: "json" | "html" }) => search.light(p);
+    expectTypeOf(html).returns.resolves.toEqualTypeOf<string>();
+    expectTypeOf(json).returns.resolves.toEqualTypeOf<GoogleLightResponse>();
+    expectTypeOf(either).returns.resolves.toEqualTypeOf<GoogleLightResponse | string>();
   });
 });
 

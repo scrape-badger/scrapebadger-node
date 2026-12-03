@@ -119,6 +119,96 @@ export interface GoogleSearchParams {
   mode?: "full" | "fast";
 }
 
+// ===== Light Search =====
+
+/**
+ * `search_parameters` of a Light Search response: what was asked for and the
+ * Google parameters the query was sent with.
+ */
+export interface GoogleLightSearchParameters {
+  /** The `gl` sent with the request. Left out when the request had none. */
+  gl_requested?: string;
+  /** The Google domain asked for (`domain`, or `google_domain`). */
+  domain_requested: string;
+  /**
+   * The Google parameters the query was sent with: always `q`, `gl`, `hl`
+   * and `num`; `start`, `safe`, `tbs`, `lr`, `cr`, `nfpr`, `filter`, `uule`
+   * and the `as_*` parameters when given.
+   */
+  google_parameters: Record<string, string>;
+  /** The `location` sent. Only when the request has one. */
+  location_requested?: string;
+  /** The location the query was run for. Only on a located request. */
+  location_resolved?: string;
+  /** The `uule` sent. Only when the request has one. */
+  uule_requested?: string;
+  /** The `lat` sent. Only when the request has one. */
+  lat?: number;
+  /** The `lon` sent. Only when the request has one. */
+  lon?: number;
+  /** The `radius` sent. Only when the request has one. */
+  radius?: number;
+}
+
+/** `search_metadata` of a Light Search response. */
+export interface GoogleLightSearchMetadata {
+  /** The `device` sent (default `"desktop"`). It does not change Light results. */
+  requested_device: string;
+  /** Whether `user_agent` was sent. It does not change Light results. */
+  custom_user_agent: boolean;
+  /** `"ok"`. */
+  serp_quality: string;
+  /** `"lightweight"`. */
+  organic_results_source: string;
+}
+
+/** `search_information` of a Light Search response. */
+export interface GoogleLightSearchInformation {
+  query_displayed: string;
+  /** The Google search URL for the query. */
+  url: string;
+}
+
+/** One organic result of a Light Search response. */
+export interface GoogleLightOrganicResult {
+  position: number;
+  title: string;
+  /** The result's own URL. Light never returns Google redirect links. */
+  link: string;
+  /** Can be missing on a result. */
+  displayed_link?: string;
+  /** Can be missing on a result. */
+  snippet?: string;
+  /** Equals `position`. */
+  rank: number;
+  /** Equals `position`. */
+  page_rank: number;
+}
+
+/** `pagination` of a Light Search response. */
+export interface GoogleLightPagination {
+  /** The page number, as a string (`"1"` for the first page). */
+  current: string;
+}
+
+/**
+ * JSON response of `GET /v1/google/light/search` (`client.google.search.light()`).
+ * Fields without a value are left out, so there are no `null`s.
+ *
+ * Light returns web results only, each with its own URL in `link`, so there
+ * is no `link_token` to resolve. Related searches, ads, Knowledge Graph, AI
+ * Overview, People Also Ask, local pack, news and videos are not on Light;
+ * use `search()` for them.
+ */
+export interface GoogleLightResponse {
+  search_parameters: GoogleLightSearchParameters;
+  search_metadata: GoogleLightSearchMetadata;
+  search_information: GoogleLightSearchInformation;
+  /** `[]` when Google has no results for the query. */
+  organic_results: GoogleLightOrganicResult[];
+  pagination: GoogleLightPagination;
+}
+
 /**
  * One result to resolve. Only `link_token` is read; every other field is
  * returned unchanged on its row, so an `organic_results` item can be sent as
