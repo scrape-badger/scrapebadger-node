@@ -1,8 +1,8 @@
 /**
  * LinkedIn API client.
  *
- * LinkedIn endpoints cover public guest jobs and SSR entity pages, plus the
- * separately labelled authenticated full-profile projection. Requests are
+ * LinkedIn endpoints cover public guest jobs and SSR entity pages: public
+ * LinkedIn data only, as a logged-out visitor sees it. Requests are
  * localised by a `country` residential-proxy param.
  *
  * Company/school/profile/post/course data is SSR-rendered, so those calls take
@@ -163,19 +163,6 @@ export class LinkedInClient {
    */
   async getProfile(publicId: string, options: LinkedInCountryParams = {}): Promise<Profile> {
     return this.client.request<Profile>(`/v1/linkedin/profiles/${publicId}`, {
-      params: { country: options.country ?? "us" },
-    });
-  }
-
-  /**
-   * Get a full profile through the server-owned authenticated projection.
-   *
-   * @param publicId - The profile's public id (URL slug).
-   * @param options - Optional parameters (country).
-   * @returns Full profile with richer verticals and position pagination.
-   */
-  async getFullProfile(publicId: string, options: LinkedInCountryParams = {}): Promise<Profile> {
-    return this.client.request<Profile>(`/v1/linkedin/profiles/${publicId}/full`, {
       params: { country: options.country ?? "us" },
     });
   }
