@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.89.0] - 2026-12-12
+
+### Added
+- **`client.trustpilot`, a client for the new Trustpilot API (SCR-797).** It has six methods, each returning the raw response object:
+  - `getBusiness(domain)`: a business profile with its TrustScore, star distribution, review count, Trustpilot's AI summary and topic summaries. 10 credits.
+  - `getBusinessReviews(domain, { page, stars, languages, sort, date, verified, replies, search, topics })`: one page of reviews with Trustpilot's own filters. 10 credits, 0 for an empty page.
+  - `getReview(reviewId)`: one review. 10 credits.
+  - `searchBusinesses({ query, country, page, page_size })`: find businesses by name or domain. 5 credits.
+  - `listCategories()`: Trustpilot's category tree. 2 credits.
+  - `getCategoryBusinesses(categoryId, { country, page, sort, min_stars, claimed })`: a category's business ranking. 10 credits.
+
+  `domain` is the business's Trustpilot name, such as `"www.amazon.com"`. A review page address without `https://` also works, such as `"www.trustpilot.com/review/www.amazon.com"`.
+- `client.naver` also has generated methods for 44 more Naver endpoints (search verticals, Place photos, product reviews and Q&A, Shopping, Shopping Live and stores), each returning the raw response object. The typed sub-clients (`client.naver.search`, `.places`, `.shopping`, `.stores`, `.content`, `.reviews`, `.products`, `.live`) are unchanged.
+
 ## [0.88.0] - 2026-12-03
 
 ### Changed
