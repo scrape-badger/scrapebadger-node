@@ -6,9 +6,8 @@
  * them (`job_id`, `company_url`, `posted_relative`); optional / nullable
  * backend fields are typed as `Type | null` or left `?`-optional.
  *
- * Public data comes from LinkedIn's logged-out guest APIs and SSR pages. The
- * separately labelled full-profile route uses a server-owned authenticated
- * projection when configured. Requests are localised by a `country`
+ * Public data comes from LinkedIn's logged-out guest APIs and SSR pages.
+ * Requests are localised by a `country`
  * residential-proxy param.
  */
 
@@ -68,7 +67,7 @@ export interface JobDetail {
 }
 
 // =============================================================================
-// Profile (public or separately authenticated)
+// Profile (public)
 // =============================================================================
 
 export interface ProfileExperience {
@@ -178,7 +177,7 @@ export interface ProfileSectionCount {
   total?: number | null;
 }
 
-/** A LinkedIn profile from the public page or an authenticated projection. */
+/** A LinkedIn profile from the public page. */
 export interface Profile {
   public_id: string;
   linkedin_url: string;
