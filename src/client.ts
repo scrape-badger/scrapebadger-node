@@ -29,6 +29,7 @@ import { AmazonClient } from "./amazon/client.js";
 import { ShopeeClient } from "./shopee/client.js";
 import { TargetClient } from "./target/client.js";
 import { TikTokClient } from "./tiktok/client.js";
+import { TrustpilotClient } from "./trustpilot/client.js";
 import { EbayClient } from "./ebay/client.js";
 import { EtsyClient } from "./etsy/client.js";
 import { FacebookClient } from "./facebook/client.js";
@@ -183,6 +184,8 @@ export class ScrapeBadger {
 
   /** TikTok scraper API client — 26 endpoints */
   readonly tiktok: TikTokClient;
+  /** Trustpilot API client. (Generated from the OpenAPI spec.) */
+  readonly trustpilot: TrustpilotClient;
 
   /** eBay scraper API client — 12 endpoints across 18 markets */
   readonly ebay: EbayClient;
@@ -331,6 +334,7 @@ export class ScrapeBadger {
     this.shopee = new ShopeeClient(this.baseClient);
     this.target = new TargetClient(this.baseClient);
     this.tiktok = new TikTokClient(this.baseClient);
+    this.trustpilot = new TrustpilotClient(this.baseClient);
     this.ebay = new EbayClient(this.baseClient);
     this.etsy = new EtsyClient(this.baseClient);
     this.facebook = new FacebookClient(this.baseClient);
