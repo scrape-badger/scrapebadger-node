@@ -25,6 +25,7 @@ import { AccountClient } from "./account/client.js";
 import { AgentClient, RequestsClient, ResultsClient } from "./agent/client.js";
 import { AirbnbClient } from "./airbnb/client.js";
 import { AliexpressClient } from "./aliexpress/client.js";
+import { AllegroClient } from "./allegro/client.js";
 import { AmazonClient } from "./amazon/client.js";
 import { ShopeeClient } from "./shopee/client.js";
 import { TargetClient } from "./target/client.js";
@@ -175,6 +176,8 @@ export class ScrapeBadger {
   readonly airbnb: AirbnbClient;
   /** Aliexpress API client. (Generated from the OpenAPI spec.) */
   readonly aliexpress: AliexpressClient;
+  /** Allegro API client. (Generated from the OpenAPI spec.) */
+  readonly allegro: AllegroClient;
   readonly amazon: AmazonClient;
 
   /** Shopee scraper API client — 6 endpoints across 11 markets */
@@ -330,6 +333,7 @@ export class ScrapeBadger {
     this.requests = new RequestsClient(this.baseClient);
     this.airbnb = new AirbnbClient(this.baseClient);
     this.aliexpress = new AliexpressClient(this.baseClient);
+    this.allegro = new AllegroClient(this.baseClient);
     this.amazon = new AmazonClient(this.baseClient);
     this.shopee = new ShopeeClient(this.baseClient);
     this.target = new TargetClient(this.baseClient);
