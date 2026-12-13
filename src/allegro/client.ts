@@ -36,6 +36,16 @@ export class AllegroClient {
     return this.client.request(`/v1/allegro/offers/${offerId}/reviews`, { params });
   }
 
+  /** Get representative offer. Generated from the OpenAPI spec; returns the raw response object. */
+  async getRepresentativeOffer(
+    productId: string,
+    params: Record<string, string | number | boolean | undefined> = {}
+  ): Promise<Record<string, unknown>> {
+    return this.client.request(`/v1/allegro/products/${productId}/representative-offer`, {
+      params,
+    });
+  }
+
   /** List product reviews. Generated from the OpenAPI spec; returns the raw response object. */
   async listProductReviews(
     productId: string,

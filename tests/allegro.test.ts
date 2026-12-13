@@ -48,7 +48,14 @@ it("keeps the storefront across listings, detail, suggestions and both review pa
   await api.getProductOffers(`bosch-${product}`, { market });
   await api.getOffer("18553287646", { market });
   await api.getProductReviews("18553287646", { market });
-  await api.listProductReviews(product, { market, rating: 4 });
+  await api.listProductReviews(product, {
+    market,
+    rating: 4,
+    sort: "newest",
+    feature_id: "123",
+    sentiment: "positive",
+  });
+  await api.getRepresentativeOffer(product, { market });
   const urls = request.mock.calls.map(([url]) => new URL(url));
   expect(urls.map((url) => url.pathname)).toEqual(
     [
@@ -61,8 +68,10 @@ it("keeps the storefront across listings, detail, suggestions and both review pa
       "offers/18553287646",
       "offers/18553287646/reviews",
       `products/${product}/reviews`,
+      `products/${product}/representative-offer`,
     ].map((path) => `/v1/allegro/${path}`)
   );
   for (const url of urls) expect(url.searchParams.get("market")).toBe(market);
+  expect(urls[8]!.searchParams.get("feature_id")).toBe("123");
   expect(urls[8]!.searchParams.get("rating")).toBe("4");
 });
