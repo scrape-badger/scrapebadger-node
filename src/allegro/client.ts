@@ -67,6 +67,14 @@ export class AllegroClient {
     return this.client.request(`/v1/allegro/sellers/${login}/offers`, { params });
   }
 
+  /** Get seller shop. Generated from the OpenAPI spec; returns the raw response object. */
+  async getSellerShop(
+    login: string,
+    params: Record<string, string | number | boolean | undefined> = {}
+  ): Promise<Record<string, unknown>> {
+    return this.client.request(`/v1/allegro/sellers/${login}/shop`, { params });
+  }
+
   /** Get seller summary. Generated from the OpenAPI spec; returns the raw response object. */
   async getSellerSummary(
     login: string,
