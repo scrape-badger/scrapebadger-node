@@ -61,7 +61,7 @@ export class WaitTimeoutError extends TimeoutError {
  * const client = new ScrapeBadger({ apiKey: "key" });
  *
  * // Submit, then wait for the result (honours Retry-After).
- * const run = await client.requests.submit("/v1/perplexity/ask", {
+ * const run = await client.requests.submit("/v1/chatgpt/ask", {
  *   params: { prompt: "best crm for startups" },
  *   idempotencyKey: "crm-2026-11-18",
  * });
@@ -69,7 +69,7 @@ export class WaitTimeoutError extends TimeoutError {
  * console.log(done.statusCode, done.body);
  *
  * // Or get a signed webhook when it completes.
- * await client.requests.submit("/v1/perplexity/ask", {
+ * await client.requests.submit("/v1/chatgpt/ask", {
  *   params: { prompt: "best crm for startups" },
  *   callbackUrl: "https://example.com/scrapebadger/webhook",
  * });
@@ -92,7 +92,7 @@ export class RequestsClient {
    * run and bill it again. With a key, the usual retries are safe (a retry
    * answers the existing call), except that a replayed error is never retried.
    *
-   * @param path - API path, e.g. "/v1/perplexity/ask" (the "/v1" prefix is optional).
+   * @param path - API path, e.g. "/v1/chatgpt/ask" (the "/v1" prefix is optional).
    * @param options - `method`, `params`, `body`, `callbackUrl`, `wait`, `idempotencyKey`.
    * @returns The running request (202) or the completed call.
    * @throws ScrapeBadgerError - A refusal before anything ran (400 `invalid_callback_url`,
@@ -228,7 +228,7 @@ export class RequestsClient {
 /** "/v1/x", "v1/x", "/x" and "x" all become "/v1/x"; URLs are refused (they would get the key). */
 function apiPath(path: string): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith("//") || path.startsWith("\\")) {
-    throw new TypeError(`path must be an API path such as "/v1/perplexity/ask", not a URL`);
+    throw new TypeError(`path must be an API path such as "/v1/chatgpt/ask", not a URL`);
   }
   const bare = path.replace(/^\/+/, "");
   return bare === "v1" || bare.startsWith("v1/") ? `/${bare}` : `/v1/${bare}`;

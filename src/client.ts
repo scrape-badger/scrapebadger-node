@@ -54,7 +54,6 @@ import { ZillowClient } from "./zillow/client.js";
 import { ImmobiliareClient } from "./immobiliare/client.js";
 import { LoopNetClient } from "./loopnet/client.js";
 import { MetaAiClient } from "./meta_ai/client.js";
-import { PerplexityClient } from "./perplexity/client.js";
 import { DepopClient } from "./depop/client.js";
 import { WallapopClient } from "./wallapop/client.js";
 import { LinkedInClient } from "./linkedin/client.js";
@@ -250,8 +249,6 @@ export class ScrapeBadger {
   readonly loopnet: LoopNetClient;
   /** Meta_Ai API client. (Generated from the OpenAPI spec.) */
   readonly meta_ai: MetaAiClient;
-  /** Perplexity API client. (Generated from the OpenAPI spec.) */
-  readonly perplexity: PerplexityClient;
 
   /** Depop scraper API client — search, product, user, user products, markets (www.depop.com, 10 markets) */
   readonly depop: DepopClient;
@@ -362,7 +359,6 @@ export class ScrapeBadger {
     this.immobiliare = new ImmobiliareClient(this.baseClient);
     this.loopnet = new LoopNetClient(this.baseClient);
     this.meta_ai = new MetaAiClient(this.baseClient);
-    this.perplexity = new PerplexityClient(this.baseClient);
     this.depop = new DepopClient(this.baseClient);
     this.wallapop = new WallapopClient(this.baseClient);
     this.linkedin = new LinkedInClient(this.baseClient);

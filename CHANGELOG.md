@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.92.0] - 2026-12-14
+
+### Removed
+- Removed the Perplexity API (`client.perplexity` and all its methods). The Perplexity Scraper API has been retired. (SCR-808)
+
 ## [0.91.0] - 2026-12-13
 
 ### Added
