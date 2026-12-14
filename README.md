@@ -166,7 +166,7 @@ import { ScrapeBadger } from "scrapebadger";
 const client = new ScrapeBadger({ apiKey: process.env.SCRAPEBADGER_API_KEY! });
 
 // Wait up to 25 s for the answer; a slower call comes back running (HTTP 202).
-const run = await client.requests.submit("/v1/perplexity/ask", {
+const run = await client.requests.submit("/v1/chatgpt/ask", {
   params: { prompt: "best crm for startups", country: "us" },
   wait: 25,
   idempotencyKey: "crm-us-2026-11-18", // a resubmit with this key is not run or billed again
@@ -182,7 +182,7 @@ At volume, skip the waiting: give each call a `callbackUrl` and ScrapeBadger POS
 ```typescript
 const prompts = ["best crm for startups", "best crm for agencies", "best crm for nonprofits"];
 for (const [i, prompt] of prompts.entries()) {
-  const run = await client.requests.submit("/v1/perplexity/ask", {
+  const run = await client.requests.submit("/v1/chatgpt/ask", {
     params: { prompt, country: "us" },
     callbackUrl: "https://your-server.example/scrapebadger/webhook",
     idempotencyKey: `crm-run-42-${i}`, // safe to resubmit after a crash or a timeout

@@ -89,7 +89,7 @@ describe("requests.submit()", () => {
 
   it("returns a running request on 202 and sends the async headers", async () => {
     mockFetch(response(ACCEPTED, 202, ACCEPTED_HEADERS));
-    const run = await makeClient().requests.submit("/v1/perplexity/ask", {
+    const run = await makeClient().requests.submit("/v1/chatgpt/ask", {
       params: { prompt: "best crm", country: "us", skipped: undefined, alsoSkipped: null },
       callbackUrl: "https://example.com/hook",
       wait: 10,
@@ -97,7 +97,7 @@ describe("requests.submit()", () => {
     });
 
     const { url, init, headers } = call();
-    expect(url.pathname).toBe("/v1/perplexity/ask");
+    expect(url.pathname).toBe("/v1/chatgpt/ask");
     expect(Object.fromEntries(url.searchParams)).toEqual({ prompt: "best crm", country: "us" });
     expect(init.method).toBe("GET");
     expect(init.body).toBeUndefined();
@@ -122,7 +122,7 @@ describe("requests.submit()", () => {
         "X-Credits-Used": "25",
       })
     );
-    const done = await makeClient().requests.submit<{ answer: string }>("/v1/perplexity/ask", {
+    const done = await makeClient().requests.submit<{ answer: string }>("/v1/chatgpt/ask", {
       params: { prompt: "best crm" },
       wait: 60,
     });
@@ -168,7 +168,7 @@ describe("requests.submit()", () => {
 
   it("sends a JSON body with the method", async () => {
     mockFetch(response(ACCEPTED, 202, ACCEPTED_HEADERS));
-    await makeClient().requests.submit("/v1/perplexity/ask", {
+    await makeClient().requests.submit("/v1/chatgpt/ask", {
       method: "POST",
       body: { prompt: "best crm", strict_country: true },
     });
@@ -179,10 +179,10 @@ describe("requests.submit()", () => {
 
   it("adds the /v1 prefix and refuses URLs", async () => {
     const fn = mockFetch(response(ACCEPTED, 202), response(ACCEPTED, 202));
-    await makeClient().requests.submit("perplexity/ask");
-    await makeClient().requests.submit("/v1/perplexity/ask");
-    expect(call(0).url.pathname).toBe("/v1/perplexity/ask");
-    expect(call(1).url.pathname).toBe("/v1/perplexity/ask");
+    await makeClient().requests.submit("chatgpt/ask");
+    await makeClient().requests.submit("/v1/chatgpt/ask");
+    expect(call(0).url.pathname).toBe("/v1/chatgpt/ask");
+    expect(call(1).url.pathname).toBe("/v1/chatgpt/ask");
 
     for (const bad of ["https://evil.example/v1/x", "//evil.example/v1/x"]) {
       await expect(makeClient().requests.submit(bad)).rejects.toBeInstanceOf(TypeError);
@@ -202,7 +202,7 @@ describe("requests.submit()", () => {
 
   it("marks an idempotent replay of a running call (Idempotent-Replayed)", async () => {
     mockFetch(response(ACCEPTED, 202, { ...ACCEPTED_HEADERS, "Idempotent-Replayed": "true" }));
-    const run = await makeClient().requests.submit("/v1/perplexity/ask", {
+    const run = await makeClient().requests.submit("/v1/chatgpt/ask", {
       params: { prompt: "best crm" },
       idempotencyKey: "crm-1",
     });
@@ -219,7 +219,7 @@ describe("requests.submit()", () => {
         "X-Credits-Used": "25",
       })
     );
-    const done = await makeClient().requests.submit("/v1/perplexity/ask", {
+    const done = await makeClient().requests.submit("/v1/chatgpt/ask", {
       params: { prompt: "best crm" },
       idempotencyKey: "crm-1",
     });
@@ -233,7 +233,7 @@ describe("requests.submit()", () => {
       response({ error: "idempotency_key_reused", detail: "Key used for another call" }, 409)
     );
     await expect(
-      makeClient().requests.submit("/v1/perplexity/ask", { idempotencyKey: "crm-1" })
+      makeClient().requests.submit("/v1/chatgpt/ask", { idempotencyKey: "crm-1" })
     ).rejects.toBeInstanceOf(ConflictError);
   });
 
@@ -523,7 +523,7 @@ describe("account webhook endpoints", () => {
       deliveries: [
         {
           request_id: "req-1",
-          endpoint: "/v1/perplexity/ask",
+          endpoint: "/v1/chatgpt/ask",
           state: "failed",
           attempts: 4,
           last_status: 500,
