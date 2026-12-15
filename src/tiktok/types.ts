@@ -812,6 +812,14 @@ export interface TikTokListVideosParams {
    * Pagination cursor from a prior response's pagination.cursor; omit for the first page.
    */
   cursor?: string;
+  /**
+   * Video source. "auto" (default) reads the guest app feed (cookie-free
+   * downloadable media, newest videos only, no web `anchors` or `text_language`).
+   * "web" reads the web feed: it carries `anchors` (e.g. the CapCut "Try this
+   * template" anchor) and `text_language` and a broader ranked page, but its
+   * media URLs are withheld. Set it on the first page.
+   */
+  source?: "auto" | "web";
 }
 
 /** Options for the music detail endpoint. */

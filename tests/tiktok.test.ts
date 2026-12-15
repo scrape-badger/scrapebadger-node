@@ -20,3 +20,23 @@ describe("TikTok guest continuations", () => {
     expect(url.searchParams.has("period")).toBe(false);
   });
 });
+
+describe("TikTok source param", () => {
+  it("forwards source=web on hashtag videos", async () => {
+    await client().tiktok.hashtags.videos("capcut", { source: "web" });
+    const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]));
+    expect(url.pathname).toBe("/v1/tiktok/hashtags/capcut/videos");
+    expect(url.searchParams.get("source")).toBe("web");
+  });
+  it("forwards source=web on music videos", async () => {
+    await client().tiktok.music.videos("123", { source: "web" });
+    const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]));
+    expect(url.pathname).toBe("/v1/tiktok/music/123/videos");
+    expect(url.searchParams.get("source")).toBe("web");
+  });
+  it("omits source by default on hashtag videos", async () => {
+    await client().tiktok.hashtags.videos("capcut");
+    const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]));
+    expect(url.searchParams.has("source")).toBe(false);
+  });
+});
