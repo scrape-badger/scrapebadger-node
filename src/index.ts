@@ -46,6 +46,7 @@ export {
   NotFoundError,
   ValidationError,
   BlockedError,
+  DedicatedAPIRequiredError,
   ServerError,
   TimeoutError,
   InsufficientCreditsError,

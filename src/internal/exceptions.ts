@@ -200,6 +200,47 @@ export class BlockedError extends ValidationError {
 }
 
 /**
+ * Raised when the Web Scraping API refers a page to a dedicated API (HTTP 406,
+ * `error: "use_dedicated_api"`): the page is on a site whose own ScrapeBadger
+ * API reads the site's data (for example X, TikTok or Instagram), so the Web
+ * Scraping API does not fetch it. Call that API instead. The request was not
+ * charged, and retrying it gives the same answer.
+ *
+ * @example
+ * ```ts
+ * try {
+ *   await client.web.scrape({ url: "https://x.com/someone" });
+ * } catch (err) {
+ *   if (err instanceof DedicatedAPIRequiredError) {
+ *     console.log(`Use the ${err.dedicatedApi} API: ${err.docsUrl}`);
+ *   }
+ * }
+ * ```
+ */
+export class DedicatedAPIRequiredError extends ScrapeBadgerError {
+  /** HTTP status code (406) */
+  readonly statusCode = 406;
+  /** The API to use: "twitter", "tiktok" or "instagram" */
+  readonly dedicatedApi: string | undefined;
+  /** The API's documentation */
+  readonly docsUrl: string | undefined;
+  /** The page that was requested */
+  readonly url: string | undefined;
+
+  constructor(
+    message = "Use the dedicated API for this site.",
+    details: { dedicatedApi?: string | null; docsUrl?: string | null; url?: string | null } = {}
+  ) {
+    super(message);
+    this.name = "DedicatedAPIRequiredError";
+    this.dedicatedApi = details.dedicatedApi ?? undefined;
+    this.docsUrl = details.docsUrl ?? undefined;
+    this.url = details.url ?? undefined;
+    Object.setPrototypeOf(this, DedicatedAPIRequiredError.prototype);
+  }
+}
+
+/**
  * Raised when an internal server error occurs.
  */
 export class ServerError extends ScrapeBadgerError {
