@@ -316,3 +316,61 @@ describe("BlockedError", () => {
     expect(err).not.toBeInstanceOf(BlockedError);
   });
 });
+
+describe("DedicatedAPIRequiredError mapping", () => {
+  async function raise(status: number, body: Record<string, unknown>) {
+    const { BaseClient } = await import("../src/internal/client.js");
+    const { resolveConfig } = await import("../src/internal/config.js");
+    const client = new BaseClient(resolveConfig({ apiKey: "test-key" }));
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await client.request("/v1/web/scrape", {
+        method: "POST",
+        body: { url: "https://x.com/someone" },
+      });
+      return { err: undefined, calls: fetchMock.mock.calls.length };
+    } catch (err) {
+      return { err, calls: fetchMock.mock.calls.length };
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+
+  it("is thrown on a use_dedicated_api 406, with the API and its docs, and not retried", async () => {
+    const { DedicatedAPIRequiredError, ScrapeBadgerError } = await import(
+      "../src/internal/exceptions.js"
+    );
+    const docs = "https://docs.scrapebadger.com/api-reference/introduction";
+    const { err, calls } = await raise(406, {
+      error: "use_dedicated_api",
+      detail: `Use the Twitter API instead: ${docs}. This request was not charged.`,
+      dedicated_api: "twitter",
+      docs_url: docs,
+      url: "https://x.com/someone",
+    });
+    expect(calls).toBe(1);
+    expect(err).toBeInstanceOf(DedicatedAPIRequiredError);
+    expect(err).toBeInstanceOf(ScrapeBadgerError);
+    const e = err as InstanceType<typeof DedicatedAPIRequiredError>;
+    expect(e.statusCode).toBe(406);
+    expect(e.dedicatedApi).toBe("twitter");
+    expect(e.docsUrl).toBe(docs);
+    expect(e.url).toBe("https://x.com/someone");
+    expect(e.message).toContain("Twitter API");
+  });
+
+  it("leaves any other 406 a plain ScrapeBadgerError", async () => {
+    const { DedicatedAPIRequiredError, ScrapeBadgerError } = await import(
+      "../src/internal/exceptions.js"
+    );
+    const { err } = await raise(406, { detail: "Not Acceptable" });
+    expect(err).toBeInstanceOf(ScrapeBadgerError);
+    expect(err).not.toBeInstanceOf(DedicatedAPIRequiredError);
+  });
+});

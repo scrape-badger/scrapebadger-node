@@ -10,6 +10,7 @@ import {
   NotFoundError,
   ValidationError,
   BlockedError,
+  DedicatedAPIRequiredError,
   ServerError,
   TimeoutError,
   InsufficientCreditsError,
@@ -164,6 +165,9 @@ interface ErrorResponse {
   vendor?: string | null;
   captcha?: BlockingCaptcha | null;
   data?: Record<string, unknown> | null;
+  dedicated_api?: string | null;
+  docs_url?: string | null;
+  url?: string | null;
 }
 
 /**
@@ -469,6 +473,17 @@ export class BaseClient {
 
       case 404:
         throw new NotFoundError(message);
+
+      case 406:
+        // The Web Scraping API: the page's site has its own ScrapeBadger API.
+        if (errorData.error === "use_dedicated_api") {
+          throw new DedicatedAPIRequiredError(message, {
+            dedicatedApi: errorData.dedicated_api,
+            docsUrl: errorData.docs_url,
+            url: errorData.url,
+          });
+        }
+        throw new ScrapeBadgerError(message);
 
       case 409:
         throw new ConflictError(message);
