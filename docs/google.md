@@ -34,7 +34,8 @@ const advanced = await client.google.search.search({
 // Structured sections:
 //   organic_results (with date, sitelinks, rich_snippet, read_more_link, and
 //   link_token + retry_after_seconds when link is a Google redirect),
-//   knowledge_graph, ai_overview (text_blocks with reference_indexes, references),
+//   knowledge_graph, ai_overview (text_blocks with reference_indexes, references with
+//   domain, and link_token + retry_after_seconds when link is a Google redirect),
 //   related_questions (question, rank, type), shopping_results, perspectives,
 //   discussions_and_forums, short_videos, things_to_know, related_searches,
 //   local_results, inline_videos, pagination
