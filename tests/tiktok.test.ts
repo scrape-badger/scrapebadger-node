@@ -40,3 +40,19 @@ describe("TikTok source param", () => {
     expect(url.searchParams.has("source")).toBe(false);
   });
 });
+
+describe("TikTok video by URL and new hashtag videos", () => {
+  it("sends the video link", async () => {
+    await client().tiktok.videos.byUrl("https://vm.tiktok.com/abc/");
+    const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]));
+    expect(url.pathname).toBe("/v1/tiktok/videos/by_url");
+    expect(url.searchParams.get("url")).toBe("https://vm.tiktok.com/abc/");
+  });
+  it("polls a hashtag from a cursor", async () => {
+    await client().tiktok.hashtags.newVideos("cooking", { withinHours: 24, cursor: "hn1_x" });
+    const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]));
+    expect(url.pathname).toBe("/v1/tiktok/hashtags/cooking/videos/new");
+    expect(url.searchParams.get("within_hours")).toBe("24");
+    expect(url.searchParams.get("cursor")).toBe("hn1_x");
+  });
+});
