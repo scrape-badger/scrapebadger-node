@@ -8,6 +8,7 @@
 import type { BaseClient } from "../internal/client.js";
 import type {
   TikTokVideoParams,
+  TikTokVideoByUrlParams,
   TikTokCommentsParams,
   TikTokCommentRepliesParams,
   TikTokRelatedParams,
@@ -51,6 +52,20 @@ export class VideosClient {
   async get(videoId: string, options: TikTokVideoParams = {}): Promise<VideoResponse> {
     return this.client.request<VideoResponse>(`/v1/tiktok/videos/${videoId}`, {
       params: { region: options.region, username: options.username },
+    });
+  }
+
+  /**
+   * Get full metadata for a TikTok video from its link.
+   *
+   * @param url - Video link, full or short (https://vm.tiktok.com/...).
+   * @param options - Optional parameters (region).
+   * @returns The video detail response.
+   * @throws NotFoundError - If the link leads to no video.
+   */
+  async byUrl(url: string, options: TikTokVideoByUrlParams = {}): Promise<VideoResponse> {
+    return this.client.request<VideoResponse>("/v1/tiktok/videos/by_url", {
+      params: { url, region: options.region },
     });
   }
 

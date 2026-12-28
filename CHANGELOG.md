@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.95.0] - 2026-12-28
+
+### Added
+- `client.tiktok.videos.byUrl(url)`: full metadata for a video from its link; short share links (`https://vm.tiktok.com/...`) work too. (SCR-890)
+- `client.tiktok.hashtags.newVideos(name)`: poll a hashtag for new videos. Each answer has a `next_cursor`; send it with the next poll to get only the videos you have not seen. (SCR-890)
+
+### Changed
+- TikTok no longer sends a video's title and author through oEmbed, so `oembed` returns them as `null` for videos. Use the video's detail for them.
+
 ## [0.94.0] - 2026-12-20
 
 ### Added

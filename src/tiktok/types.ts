@@ -510,6 +510,19 @@ export interface VideoListResponse {
   region: string;
 }
 
+/** One poll of a hashtag's new videos, from /hashtags/{name}/videos/new. */
+export interface HashtagNewVideosResponse {
+  videos: TikTokVideo[];
+  /** Pass it as `cursor` with the next poll */
+  next_cursor: string;
+  /** Videos looked at */
+  scanned: number;
+  /** Older videos do not count as new (Unix seconds) */
+  since_utc: number;
+  since_at?: string | null;
+  region: string;
+}
+
 /** Response from the /videos/{video_id}/comments endpoint. */
 export interface CommentListResponse {
   comments: TikTokComment[];
@@ -748,6 +761,12 @@ export interface TikTokVideoParams {
   username?: string;
 }
 
+/** Options for the video by URL endpoint. */
+export interface TikTokVideoByUrlParams {
+  /** Content region (ISO 3166-1 alpha-2, default "US") */
+  region?: string;
+}
+
 /** Options for the video comments endpoint. */
 export interface TikTokCommentsParams {
   /** Content region (ISO 3166-1 alpha-2, default "US") */
@@ -820,6 +839,16 @@ export interface TikTokListVideosParams {
    * media URLs are withheld. Set it on the first page.
    */
   source?: "auto" | "web";
+}
+
+/** Options for polling a hashtag's new videos. */
+export interface TikTokNewHashtagVideosParams {
+  /** Content region (ISO 3166-1 alpha-2, default "US") */
+  region?: string;
+  /** First poll only: how far back a video counts as new, 1-720 hours (default 48) */
+  withinHours?: number;
+  /** `next_cursor` of the previous poll; omit on the first */
+  cursor?: string;
 }
 
 /** Options for the music detail endpoint. */
