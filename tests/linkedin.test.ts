@@ -131,6 +131,16 @@ describe("LinkedInClient resource getters", () => {
     expect(capturedUrl()).toContain("/v1/linkedin/companies/microsoft?country=us");
   });
 
+  it("companyPeople builds companies/{universalName}/people", async () => {
+    mockFetch({ people: [], meta: { result_count: 0, has_more: false } });
+    await makeClient().linkedin.companyPeople("microsoft", { title: "Engineer", page: 2 });
+    const url = capturedUrl();
+    expect(url).toContain("/v1/linkedin/companies/microsoft/people?");
+    expect(url).toContain("title=Engineer");
+    expect(url).toContain("page=2");
+    expect(url).not.toContain("location");
+  });
+
   it("getSchool builds schools/{universalName}", async () => {
     mockFetch({ universal_name: "stanford-university", linkedin_url: "x" });
     await makeClient().linkedin.getSchool("stanford-university", { country: "gb" });

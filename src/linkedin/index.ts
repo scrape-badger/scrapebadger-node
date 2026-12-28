@@ -21,6 +21,8 @@ export type {
   Address as LinkedInAddress,
   Company as LinkedInCompany,
   School as LinkedInSchool,
+  CompanyPerson as LinkedInCompanyPerson,
+  CompanyPeopleMeta as LinkedInCompanyPeopleMeta,
   // Posts / articles
   PostComment as LinkedInPostComment,
   Post as LinkedInPost,
@@ -31,10 +33,12 @@ export type {
   GeoSuggestion as LinkedInGeoSuggestion,
   // Response envelopes
   LinkedInJobsSearchResponse,
+  LinkedInCompanyPeopleResponse,
   LinkedInGeoSuggestResponse,
   LinkedInHealthResponse,
   // Request params
   LinkedInJobsSearchParams,
   LinkedInCompanyJobsParams,
+  LinkedInCompanyPeopleParams,
   LinkedInCountryParams,
 } from "./types.js";
