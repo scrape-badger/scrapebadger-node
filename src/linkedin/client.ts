@@ -13,8 +13,10 @@ import type { BaseClient } from "../internal/client.js";
 import type {
   LinkedInJobsSearchParams,
   LinkedInCompanyJobsParams,
+  LinkedInCompanyPeopleParams,
   LinkedInCountryParams,
   LinkedInJobsSearchResponse,
+  LinkedInCompanyPeopleResponse,
   JobDetail,
   Company,
   School,
@@ -137,6 +139,34 @@ export class LinkedInClient {
     return this.client.request<Company>(`/v1/linkedin/companies/${universalName}`, {
       params: { country: options.country ?? "us" },
     });
+  }
+
+  /**
+   * Get people who work at a company, 10 per page.
+   *
+   * LinkedIn shows at most 1,000 people (100 pages) per search and keeps no
+   * fixed order: remove duplicates by `id`, and split a big company by title
+   * or location.
+   *
+   * @param universalName - The company's universal name (URL slug).
+   * @param options - Optional parameters (title, location, page).
+   * @returns The people on this page and pagination meta.
+   * @throws NotFoundError - If the company doesn't exist.
+   */
+  async companyPeople(
+    universalName: string,
+    options: LinkedInCompanyPeopleParams = {}
+  ): Promise<LinkedInCompanyPeopleResponse> {
+    return this.client.request<LinkedInCompanyPeopleResponse>(
+      `/v1/linkedin/companies/${universalName}/people`,
+      {
+        params: {
+          title: options.title,
+          location: options.location,
+          page: options.page ?? 1,
+        },
+      }
+    );
   }
 
   /**

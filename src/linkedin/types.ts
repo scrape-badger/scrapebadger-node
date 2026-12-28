@@ -339,6 +339,34 @@ export interface LinkedInJobsSearchResponse {
   meta: JobsSearchMeta;
 }
 
+/** One person who works at a company. */
+export interface CompanyPerson {
+  id: string;
+  /** Profile slug, for `getProfile`. */
+  public_id?: string | null;
+  name?: string | null;
+  headline?: string | null;
+  location?: string | null;
+  linkedin_url?: string | null;
+  image?: string | null;
+}
+
+export interface CompanyPeopleMeta {
+  result_count: number;
+  /** People LinkedIn reports for this search; at most 1,000 can be read. */
+  total_count?: number | null;
+  page?: number | null;
+  has_more: boolean;
+  next_page?: number | null;
+  /** The place LinkedIn used for `location`. */
+  matched_location?: string | null;
+}
+
+export interface LinkedInCompanyPeopleResponse {
+  people: CompanyPerson[];
+  meta: CompanyPeopleMeta;
+}
+
 export interface LinkedInGeoSuggestResponse {
   query: string;
   type: string;
@@ -389,6 +417,15 @@ export interface LinkedInCompanyJobsParams {
   start?: number;
   /** Residential proxy country. Default: "us". */
   country?: string;
+}
+
+export interface LinkedInCompanyPeopleParams {
+  /** Only people with this job title, e.g. "Engineer". */
+  title?: string;
+  /** Only people in this place, written out in full, e.g. "United Kingdom". */
+  location?: string;
+  /** Page number, 1-100. Default: 1. */
+  page?: number;
 }
 
 /** Options for the single-resource endpoints (job, company, school, profile,
