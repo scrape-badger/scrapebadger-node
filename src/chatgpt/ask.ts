@@ -43,7 +43,10 @@ export class AskClient {
    * @param params.image_url - Public image URL to attach; ChatGPT answers about
    *   the picture. It will NOT generate one — anonymous chatgpt.com requires a login
    *   for that. Allow 90-150s for an image ask.
+   * @param params.image_base64 - The image itself, base64-encoded, instead of
+   *   `image_url`.
    * @returns The answer, its citations, and the full retrieved search set.
+   * @throws Error - If both `image_url` and `image_base64` are given.
    *
    * @example
    * ```typescript
@@ -59,6 +62,20 @@ export class AskClient {
    * ```
    */
   async ask(params: ChatGPTAskParams): Promise<ChatGPTAskResponse> {
+    if (params.image_url && params.image_base64) {
+      throw new Error("provide at most one of image_url or image_base64");
+    }
+    if (params.image_base64 !== undefined) {
+      return this.client.request<ChatGPTAskResponse>("/v1/chatgpt/ask", {
+        method: "POST",
+        body: {
+          prompt: params.prompt,
+          country: params.country,
+          web_search: params.web_search,
+          image_base64: params.image_base64,
+        },
+      });
+    }
     return this.client.request<ChatGPTAskResponse>("/v1/chatgpt/ask", {
       params: {
         prompt: params.prompt,

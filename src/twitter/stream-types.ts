@@ -12,6 +12,11 @@
 export type MonitorStatus = "active" | "paused" | "error";
 
 /**
+ * A type of tweet a monitor can deliver.
+ */
+export type MonitorTweetType = "original" | "quote" | "reply" | "retweet";
+
+/**
  * A stream monitor watching a set of Twitter accounts.
  */
 export interface StreamMonitor {
@@ -21,7 +26,7 @@ export interface StreamMonitor {
   name: string;
   /** Lowercased Twitter handles being monitored */
   usernames: string[];
-  /** How often the monitor polls in seconds */
+  /** @deprecated The API no longer returns it. */
   poll_interval_seconds: number;
   /** Current lifecycle state */
   status: MonitorStatus;
@@ -31,7 +36,13 @@ export interface StreamMonitor {
   webhook_url: string | null;
   /** Whether a signing secret is configured */
   webhook_secret_set: boolean;
-  /** Projected credit burn rate */
+  /** Tweet types delivered; null for every type */
+  filter_types?: MonitorTweetType[] | null;
+  /** Credits charged per watched account per day */
+  credits_per_account_per_day?: number;
+  /** Projected credits per day for the monitor */
+  estimated_credits_per_day?: number;
+  /** @deprecated The API no longer returns it. Use `estimated_credits_per_day`. */
   estimated_credits_per_hour: number;
   /** Tier label (Ultra, High, Standard, Low, Minimal) */
   pricing_tier: string;
@@ -69,6 +80,8 @@ export interface CreateMonitorParams {
   webhookUrl?: string;
   /** Optional signing secret */
   webhookSecret?: string;
+  /** Tweet types to deliver (default: every type) */
+  filterTypes?: MonitorTweetType[];
 }
 
 /**
@@ -87,6 +100,8 @@ export interface UpdateMonitorParams {
   webhookUrl?: string;
   /** New signing secret */
   webhookSecret?: string;
+  /** Tweet types to deliver */
+  filterTypes?: MonitorTweetType[];
 }
 
 // =============================================================================
@@ -351,9 +366,13 @@ export interface FilterRuleListResponse {
   rules: FilterRuleResponse[];
   /** Total count across all pages */
   total: number;
-  /** Requested limit */
+  /** Current page number (1-indexed) */
+  page?: number;
+  /** Number of items per page */
+  page_size?: number;
+  /** Same as `page_size` */
   limit: number;
-  /** Requested offset */
+  /** Number of items skipped */
   offset: number;
 }
 

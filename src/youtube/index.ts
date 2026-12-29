@@ -100,6 +100,7 @@ export type {
   YoutubeBatchParams,
   YoutubeOEmbedParams,
   YoutubeChannelParams,
+  YoutubeChannelShortsParams,
   YoutubeChannelTabParams,
   YoutubeChannelSearchParams,
   YoutubeResolveParams,

@@ -38,10 +38,10 @@ export class SearchClient {
     this.client = client;
   }
 
-  /** Search accounts by name/username. */
-  async users(query: string): Promise<Paginated<UserShort>> {
+  /** Search accounts by name/username. `amount`: most users to return (1-100, default 20). */
+  async users(query: string, options: { amount?: number } = {}): Promise<Paginated<UserShort>> {
     return this.client.request<Paginated<UserShort>>("/v1/instagram/search/users", {
-      params: { query },
+      params: { query, amount: options.amount },
     });
   }
 
@@ -73,10 +73,13 @@ export class SearchClient {
     });
   }
 
-  /** Get blended "top" results (users, hashtags, and places). */
-  async top(query: string): Promise<SearchTopResponse> {
+  /**
+   * Get blended "top" results (users, hashtags, and places). Pass the `cursor`
+   * of the previous answer to get the next page.
+   */
+  async top(query: string, options: { cursor?: string } = {}): Promise<SearchTopResponse> {
     return this.client.request<SearchTopResponse>("/v1/instagram/search/top", {
-      params: { query },
+      params: { query, cursor: options.cursor },
     });
   }
 

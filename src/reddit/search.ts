@@ -187,14 +187,13 @@ export class SearchClient {
    */
   async domainPosts(options: {
     domain: string;
-    sort?: "hot" | "new" | "top" | "rising";
+    sort?: "hot" | "new" | "top" | "rising" | "controversial";
     time?: "hour" | "day" | "week" | "month" | "year" | "all";
     after?: string;
     limit?: number;
   }): Promise<DomainPostsResponse> {
-    return this.client.request<DomainPostsResponse>("/v1/reddit/search/domain", {
+    return this.client.request<DomainPostsResponse>(`/v1/reddit/domains/${options.domain}/posts`, {
       params: {
-        domain: options.domain,
         sort: options.sort,
         t: options.time,
         after: options.after,

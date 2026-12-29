@@ -8,6 +8,7 @@
 import type { BaseClient } from "../internal/client.js";
 import type {
   YoutubeChannelParams,
+  YoutubeChannelShortsParams,
   YoutubeChannelTabParams,
   YoutubeChannelSearchParams,
   YoutubeResolveParams,
@@ -80,10 +81,15 @@ export class ChannelsClient {
    */
   async shorts(
     channelId: string,
-    options: YoutubeChannelTabParams = {}
+    options: YoutubeChannelShortsParams = {}
   ): Promise<ChannelTabResponse> {
     return this.client.request<ChannelTabResponse>(`/v1/youtube/channels/${channelId}/shorts`, {
-      params: { continuation: options.continuation, gl: options.gl, hl: options.hl },
+      params: {
+        continuation: options.continuation,
+        gl: options.gl,
+        hl: options.hl,
+        include_published_at: options.include_published_at,
+      },
     });
   }
 

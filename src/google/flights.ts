@@ -3,7 +3,7 @@
  */
 
 import type { BaseClient } from "../internal/client.js";
-import type { FlightsSearchParams, GoogleResponse } from "./types.js";
+import type { FlightsBookingOptionsParams, FlightsSearchParams, GoogleResponse } from "./types.js";
 
 /**
  * Client for Google Flights search.
@@ -37,7 +37,15 @@ export class FlightsClient {
 
   /** Search Google Flights for available itineraries. */
   async search(params: FlightsSearchParams): Promise<GoogleResponse> {
+    const { legs, ...rest } = params;
     return this.client.request<GoogleResponse>("/v1/google/flights/search", {
+      params: { ...rest, legs: Array.isArray(legs) ? JSON.stringify(legs) : legs },
+    });
+  }
+
+  /** Get the sellers and prices for one flight offer. */
+  async bookingOptions(params: FlightsBookingOptionsParams): Promise<GoogleResponse> {
+    return this.client.request<GoogleResponse>("/v1/google/flights/booking_options", {
       params: { ...params },
     });
   }

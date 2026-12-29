@@ -321,6 +321,11 @@ export interface NaverProductDetailParams {
   live_channel_id?: string;
   /** SmartStore partial-enrich only: `m.search` query matched to the card. */
   query?: string;
+  /**
+   * SmartStore only: also return the full description (images, HTML, text) and
+   * every option. Slower: up to a few minutes.
+   */
+  include_detail?: boolean;
 }
 
 // ---------------------------------------------------------------------------

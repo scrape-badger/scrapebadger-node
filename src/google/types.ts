@@ -117,6 +117,19 @@ export interface GoogleSearchParams {
    * `expand_related_questions` is set.
    */
   mode?: "full" | "fast";
+  /**
+   * Return only when every organic result has its own URL: Google redirect
+   * links are resolved before the answer is sent. JSON only. The API returns
+   * 503 (not billed) when they cannot all be resolved in time; retry, or leave
+   * it off and use `google.search.resolveAll()`. No effect on Light Search.
+   */
+  require_resolved_links?: boolean;
+  /**
+   * Result pages (1-3) to fetch together, from `start`. More than 1 needs
+   * `output: "html"` and answers with JSON whose `pages` list holds each
+   * page's `html`. Each page is billed as one Search request.
+   */
+  pages?: number;
 }
 
 // ===== Light Search =====
@@ -291,6 +304,10 @@ export interface MapsReviewsParams {
   hl?: string;
   next_page_token?: string;
   results?: number;
+  /** Country code (default "us"). */
+  gl?: string;
+  /** Number of reviews to skip. */
+  offset?: number;
 }
 
 export interface MapsPhotosParams {
@@ -298,6 +315,8 @@ export interface MapsPhotosParams {
   hl?: string;
   /** Accepted for compatibility; the photos endpoint returns a single page. */
   next_page_token?: string;
+  /** Country code (default "us"). */
+  gl?: string;
 }
 
 export interface MapsPostsParams {
@@ -358,12 +377,31 @@ export interface HotelsSearchParams {
   adults?: number;
   currency?: string;
   gl?: string;
+  /** Language code (default "en"). */
+  hl?: string;
+  /** Number of children (0-10). */
+  children?: number;
+  /** Order of the results (default "relevance"). */
+  sort_by?: "relevance" | "price_low" | "rating_high" | "most_reviewed";
+  /** Lowest nightly rate to keep, in whole units of `currency`. */
+  min_price?: number;
+  /** Highest nightly rate to keep, in whole units of `currency`. */
+  max_price?: number;
+  /** Star classes to keep, 2 to 5: one (`"4"`) or a comma-separated list (`"4,5"`). */
+  hotel_class?: string;
 }
 
 export interface HotelsDetailsParams {
   property_token: string;
   check_in: string;
   check_out: string;
+  /** Number of adults (1-10, default 2). */
+  adults?: number;
+  /** ISO 4217 code the rates are given in (default "USD"). */
+  currency?: string;
+  gl?: string;
+  /** Language code (default "en"). */
+  hl?: string;
 }
 
 // ===== Trends =====
@@ -525,6 +563,8 @@ export interface ShoppingSearchParams {
   tbs?: string;
   /** Google internal shoprs helper token. */
   shoprs?: string;
+  /** Number of results to skip. Not used when `page` is above 0. */
+  start?: number;
 }
 
 /**
@@ -547,6 +587,8 @@ export interface ShoppingOffersParams {
   gl?: string;
   /** UI/results language (e.g. `en`). Defaults to `en`. */
   hl?: string;
+  /** Google domain (default "google.com"). */
+  domain?: string;
 }
 
 // ===== Patents =====
@@ -864,10 +906,13 @@ export interface LensSearchParams {
  * specs) in ~2s via warm-session curl_cffi.
  */
 export interface ProductsDetailParams {
-  /** Google Shopping `gpcid`. Search results expose this on each tile. */
-  product_id: string;
-  /** Original search query — required, used to build the oapv context blob. */
-  q: string;
+  /**
+   * Google Shopping `gpcid`. Search results expose this on each tile.
+   * Required unless `page_token` is given.
+   */
+  product_id?: string;
+  /** Original search query. Required with `product_id`. */
+  q?: string;
   gl?: string;
   hl?: string;
   /** Google domain used to localise the SERP that yields oapv session tokens. */
@@ -887,6 +932,11 @@ export interface ProductsDetailParams {
    * rendered HTML. Adds ~5–8 s latency.
    */
   resolve_deep_urls?: boolean;
+  /**
+   * The `page_token` of a Shopping search result. It carries the product,
+   * query and market, so `product_id` and `q` are not needed with it.
+   */
+  page_token?: string;
 }
 
 // ===== Shorts =====
@@ -914,6 +964,16 @@ export type FlightsTravelClass = "economy" | "premium_economy" | "business" | "f
 export type FlightsStopsFilter = "any" | "nonstop" | "one_stop" | "two_stops";
 
 export type FlightsSortBy = "top" | "price";
+
+/** One flight of a multi-city trip. */
+export interface FlightsLeg {
+  /** Departure airport IATA code or location ID. */
+  departure_id: string;
+  /** Arrival airport IATA code or location ID. */
+  arrival_id: string;
+  /** Date in YYYY-MM-DD format. */
+  date: string;
+}
 
 export interface FlightsSearchParams {
   /** Departure airport IATA code (e.g. "JFK") or location ID. */
@@ -949,6 +1009,31 @@ export interface FlightsSearchParams {
    * Round-trip initial search only.
    */
   sort_by?: FlightsSortBy;
+  /**
+   * The `departure_token` of a round-trip offer. Returns the return flights
+   * for that outbound flight (round-trip only).
+   */
+  departure_token?: string;
+  /**
+   * The 2-5 flights of a `trip_type: "multi_city"` trip, as a list or as the
+   * same list in a JSON string. `departure_id`, `arrival_id` and
+   * `outbound_date` must still be given but are then ignored.
+   */
+  legs?: FlightsLeg[] | string;
+}
+
+export interface FlightsBookingOptionsParams {
+  /**
+   * The `selection_token` of a flight search offer (one-way, or a round trip
+   * with both flights chosen).
+   */
+  selection_token: string;
+  /** ISO-4217 currency code (default "USD"). */
+  currency?: string;
+  /** Country code (default "us"). */
+  gl?: string;
+  /** Language of the returned `booking_url` (default "en"). */
+  hl?: string;
 }
 
 // ===== Ads Transparency Center =====

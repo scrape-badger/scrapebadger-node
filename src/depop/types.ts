@@ -44,6 +44,8 @@ export interface SearchMeta {
   result_count: number;
   page: number;
   has_more: boolean;
+  /** Pass as `cursor` to get the next page; null on the last one. */
+  next_cursor?: string | null;
 }
 
 /** A supported Depop market (for /markets). */
@@ -133,6 +135,8 @@ export interface DepopSearchParams {
   gender?: string;
   /** Sort order. */
   sort?: string;
+  /** `meta.next_cursor` of the previous page, to get the next one. Takes the place of `page`. */
+  cursor?: string;
 }
 
 /** Options for the /products/{slug} endpoint. */
@@ -155,4 +159,6 @@ export interface DepopUserProductsParams {
   perPage?: number;
   /** Page number (default: 1). */
   page?: number;
+  /** `meta.next_cursor` of the previous page, to get the next one. Takes the place of `page`. */
+  cursor?: string;
 }

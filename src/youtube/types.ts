@@ -993,6 +993,12 @@ export interface YoutubeChannelTabParams extends YoutubeRegionParams {
   continuation?: string;
 }
 
+/** Options for the channel Shorts endpoint. */
+export interface YoutubeChannelShortsParams extends YoutubeChannelTabParams {
+  /** Also look up when each Short was published. Slower. */
+  include_published_at?: boolean;
+}
+
 /** Options for the in-channel search endpoint. */
 export interface YoutubeChannelSearchParams extends YoutubeRegionParams {
   /** Search keywords (required) */

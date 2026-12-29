@@ -144,7 +144,7 @@ export class ImmobiliareClient {
    * Get an agency's active listings (25 per page).
    *
    * @param agencyId - The Immobiliare agency id.
-   * @param options - Optional parameters (market, page).
+   * @param options - Optional parameters (market, page, contract).
    * @returns Agency-listings response with `listings` and pagination.
    */
   async getAgencyListings(
@@ -154,7 +154,7 @@ export class ImmobiliareClient {
     return this.client.request<AgencyListingsResponse>(
       `/v1/immobiliare/agencies/${agencyId}/listings`,
       {
-        params: { market: options.market, page: options.page },
+        params: { market: options.market, page: options.page, contract: options.contract },
       }
     );
   }

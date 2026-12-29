@@ -67,6 +67,19 @@ export interface ScrapeOptions {
    * disabled for general-purpose scraping.
    */
   skipBotDetection?: boolean;
+  /** HTTP method (default: GET). POST, PUT and PATCH need `requestBody`. */
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+  /** Raw body for POST, PUT and PATCH, as a string */
+  requestBody?: string;
+  /** Content-Type of `requestBody` (default: `application/json`) */
+  contentType?: string;
+  /** Proxy pool (default: "simple") */
+  proxyTier?: ProxyTier;
+  /**
+   * JavaScript run in the loaded page after navigation and waits; its return
+   * value replaces the page HTML in `content`. Browser rendering only.
+   */
+  evalJs?: string;
 }
 
 export interface ScrapeResult {

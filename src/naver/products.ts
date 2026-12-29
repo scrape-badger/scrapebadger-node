@@ -43,6 +43,7 @@ export class ProductsClient {
         broadcast_id: params.broadcast_id,
         live_channel_id: params.live_channel_id,
         query: params.query,
+        include_detail: params.include_detail,
       },
     });
   }

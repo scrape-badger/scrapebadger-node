@@ -612,6 +612,8 @@ export interface AmazonOffersParams {
   domain?: string;
   /** Delivery ZIP / postal code */
   zip?: string;
+  /** Offer page (1-indexed), 10 offers each */
+  page?: number;
 }
 
 /** Options for fetching product reviews. */
@@ -628,6 +630,17 @@ export interface AmazonReviewsParams {
   verified_only?: boolean;
   /** Restrict to reviews containing images / video */
   media_only?: boolean;
+  /**
+   * "public" (default): the reviews Amazon shows to visitors who are not signed
+   * in. "full" is no longer available (422, not billed).
+   */
+  mode?: string;
+  /** No effect: belonged to `mode: "full"` */
+  max_pages?: number;
+  /** No effect: belonged to `mode: "full"` */
+  per_star?: boolean;
+  /** No effect: belonged to `mode: "full"` */
+  limit?: number;
 }
 
 /** Options for the bestsellers / new-releases endpoints. */

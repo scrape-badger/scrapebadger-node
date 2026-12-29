@@ -247,11 +247,16 @@ export class LinkedInClient {
    *
    * @param query - Location or company name, e.g. "London".
    * @param type - "geo" | "company" (default: "geo").
+   * @param options - `country`: country of the request, a two-letter code (default: "us").
    * @returns Geo-suggest response with matching suggestions.
    */
-  async geoSuggest(query: string, type = "geo"): Promise<LinkedInGeoSuggestResponse> {
+  async geoSuggest(
+    query: string,
+    type = "geo",
+    options: { country?: string } = {}
+  ): Promise<LinkedInGeoSuggestResponse> {
     return this.client.request<LinkedInGeoSuggestResponse>("/v1/linkedin/geo/suggest", {
-      params: { query, type },
+      params: { query, type, country: options.country },
     });
   }
 

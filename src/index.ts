@@ -205,6 +205,8 @@ export type {
   AiTextBlock,
   AutocompleteParams,
   FinanceQuoteParams,
+  FlightsBookingOptionsParams,
+  FlightsLeg,
   FlightsSearchParams,
   FlightsSortBy,
   FlightsStopsFilter,

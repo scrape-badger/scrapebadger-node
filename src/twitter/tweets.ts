@@ -50,6 +50,7 @@ export class TweetsClient {
    * Get a single tweet by ID.
    *
    * @param tweetId - The tweet ID to fetch.
+   * @param options - `cursor`: pagination cursor for the tweet's conversation.
    * @returns The tweet data.
    * @throws NotFoundError - If the tweet doesn't exist.
    * @throws AuthenticationError - If the API key is invalid.
@@ -60,8 +61,10 @@ export class TweetsClient {
    * console.log(`@${tweet.username}: ${tweet.text}`);
    * ```
    */
-  async getById(tweetId: string): Promise<Tweet> {
-    return this.client.request<Tweet>(`/v1/twitter/tweets/tweet/${tweetId}`);
+  async getById(tweetId: string, options: { cursor?: string } = {}): Promise<Tweet> {
+    return this.client.request<Tweet>(`/v1/twitter/tweets/tweet/${tweetId}`, {
+      params: { cursor: options.cursor },
+    });
   }
 
   /**

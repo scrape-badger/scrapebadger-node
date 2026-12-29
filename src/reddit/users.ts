@@ -96,7 +96,7 @@ export class UsersClient {
     return this.client.request<UserPostsResponse>(`/v1/reddit/users/${username}/posts`, {
       params: {
         sort: options.sort,
-        time: options.time,
+        t: options.time,
         after: options.after,
         limit: options.limit,
       },
@@ -139,7 +139,7 @@ export class UsersClient {
     return this.client.request<UserCommentsResponse>(`/v1/reddit/users/${username}/comments`, {
       params: {
         sort: options.sort,
-        time: options.time,
+        t: options.time,
         after: options.after,
         limit: options.limit,
       },

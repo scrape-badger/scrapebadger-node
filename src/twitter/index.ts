@@ -57,6 +57,7 @@ export type {
 // Stream types
 export type {
   MonitorStatus,
+  MonitorTweetType,
   StreamMonitor,
   StreamMonitorList,
   CreateMonitorParams,

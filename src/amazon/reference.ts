@@ -41,9 +41,12 @@ export class ReferenceClient {
   /**
    * Get the reference department / category aliases.
    *
+   * @param options - Optional parameters (domain).
    * @returns Categories response with all category aliases.
    */
-  async categories(): Promise<CategoriesResponse> {
-    return this.client.request<CategoriesResponse>("/v1/amazon/categories");
+  async categories(options: { domain?: string } = {}): Promise<CategoriesResponse> {
+    return this.client.request<CategoriesResponse>("/v1/amazon/categories", {
+      params: { domain: options.domain },
+    });
   }
 }

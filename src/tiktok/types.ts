@@ -777,6 +777,8 @@ export interface TikTokCommentsParams {
    * Pagination cursor from a prior response's pagination.cursor; omit for the first page.
    */
   cursor?: string;
+  /** Username of the video's author; makes the lookup faster and more reliable. */
+  username?: string;
 }
 
 /** Options for the comment replies endpoint. */
@@ -791,6 +793,8 @@ export interface TikTokCommentRepliesParams {
    * Pagination cursor from a prior response's pagination.cursor; omit for the first page.
    */
   cursor?: string;
+  /** Username of the video's author; makes the lookup faster and more reliable. */
+  username?: string;
 }
 
 /** Options for the related-videos endpoint. */
@@ -801,12 +805,16 @@ export interface TikTokRelatedParams {
   count?: number;
   /** Opaque continuation cursor; expires after 15 minutes. */
   cursor?: string;
+  /** Username of the video's author; makes the lookup faster and more reliable. */
+  username?: string;
 }
 
 /** Options for the transcript endpoint. */
 export interface TikTokTranscriptParams {
   /** Content region (ISO 3166-1 alpha-2, default "US") */
   region?: string;
+  /** Username of the video's author; makes the lookup faster and more reliable. */
+  username?: string;
 }
 
 /** Options for the oEmbed endpoint. */

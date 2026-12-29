@@ -1,9 +1,28 @@
 # Changelog
 
-## [Unreleased]
+## [0.97.0] - 2026-12-29
 
 ### Added
 - `google.aiMode.search()`: each reference is typed with `domain`, `link_token` and `retry_after_seconds`. A source whose `link` is still a Google redirect has a token; `google.search.resolveAll(references)` returns its own URL.
+- `google.flights.bookingOptions({ selection_token })`: the sellers and prices for one flight offer.
+- Google: `require_resolved_links` and `pages` (2 or 3 pages in one call, with `output: "html"`) on `search.search`; `departure_token` and `legs` (multi-city trips) on `flights.search`; `children`, `hl`, `sort_by`, `min_price`, `max_price` and `hotel_class` on `hotels.search`; `adults`, `currency`, `gl` and `hl` on `hotels.details`; `page_token` on `products.detail`, which then needs no `product_id`; `start` on `shopping.search`; `domain` on `shopping.offers`; `gl` and `offset` on `maps.reviews`; `gl` on `maps.photos`.
+- `web.scrape` and `web.extract`: `method`, `requestBody`, `contentType`, `proxyTier` and `evalJs`.
+- Amazon: `page` on `products.offers`, `mode` on `products.reviews`, `domain` on `reference.categories`. `products.reviews` also takes `max_pages`, `per_star` and `limit`, which the API accepts but ignores.
+- eBay: `location` and `language` on `search.search` and `search.completed`; `postal_code` on `search.search` and `items.get`.
+- Twitter: `cursor` on `tweets.getById`; `filterTypes` on `stream.createMonitor` and `stream.updateMonitor`; `page` and `pageSize` on `stream.listFilterRules`.
+- TikTok: `username` on `videos.comments`, `videos.commentReplies`, `videos.related` and `videos.transcript`.
+- `instagram.search.top`: `cursor`; `instagram.search.users`: `amount`.
+- `youtube.channels.shorts`: `include_published_at`.
+- `chatgpt.ask.ask`: `image_base64`.
+- `naver.products.get`: `include_detail`.
+- `depop.search` and `depop.getUserProducts`: `cursor`, and `next_cursor` in the response `meta`.
+- `immobiliare.getAgencyListings`: `contract`.
+- `linkedin.geoSuggest`: `country`.
+
+### Fixed
+- `reddit.posts.trending` and `reddit.search.domainPosts` called paths that do not exist. They now call `/v1/reddit/posts/trending` (or the subreddit's posts, when `subreddit` is given) and `/v1/reddit/domains/{domain}/posts`.
+- The Reddit `time` option had no effect on `posts.trending`, `subreddits.posts`, `users.posts` and `users.comments`.
+- `twitter.stream.listFilterRules`: `limit` and `offset` had no effect. They now select the page that holds the offset.
 
 ## [0.96.0] - 2026-12-28
 
