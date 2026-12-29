@@ -85,6 +85,7 @@ export class DepopClient {
         conditions: options.conditions,
         gender: options.gender,
         sort: options.sort,
+        cursor: options.cursor,
       },
     });
   }
@@ -121,7 +122,7 @@ export class DepopClient {
    * Get a Depop seller's products.
    *
    * @param username - The Depop seller username.
-   * @param options - Optional parameters (market, perPage, page).
+   * @param options - Optional parameters (market, perPage, page, cursor).
    * @returns User products response with product cards and pagination meta.
    * @throws NotFoundError - If the user doesn't exist.
    */
@@ -134,6 +135,7 @@ export class DepopClient {
         market: options.market ?? "us",
         per_page: options.perPage,
         page: options.page,
+        cursor: options.cursor,
       },
     });
   }

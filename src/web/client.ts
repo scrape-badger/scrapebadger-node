@@ -101,6 +101,11 @@ export class WebClient {
       body.screenshot_full_page = options.screenshotFullPage;
     if (options.windowWidth !== undefined) body.window_width = options.windowWidth;
     if (options.windowHeight !== undefined) body.window_height = options.windowHeight;
+    if (options.method !== undefined) body.method = options.method;
+    if (options.requestBody !== undefined) body.request_body = options.requestBody;
+    if (options.contentType !== undefined) body.content_type = options.contentType;
+    if (options.proxyTier !== undefined) body.proxy_tier = options.proxyTier;
+    if (options.evalJs !== undefined) body.eval_js = options.evalJs;
 
     if (options.rawContent) {
       return this.scrapeRaw(body);

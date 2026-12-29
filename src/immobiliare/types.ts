@@ -364,6 +364,8 @@ export interface ImmobiliareAgencyListingsParams {
   market?: ImmobiliareMarketCode;
   /** Page number (>= 1, default: 1) */
   page?: number;
+  /** "sale" | "rent" (default: "sale") */
+  contract?: ImmobiliareContract;
 }
 
 /** Parameters for the priceStats() method. */

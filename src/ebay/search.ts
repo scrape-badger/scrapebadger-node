@@ -65,6 +65,9 @@ export class SearchClient {
         min_price: params.min_price,
         max_price: params.max_price,
         free_shipping: params.free_shipping,
+        location: params.location,
+        language: params.language,
+        postal_code: params.postal_code,
       },
     });
   }
@@ -141,6 +144,8 @@ export class SearchClient {
         condition: params.condition,
         min_price: params.min_price,
         max_price: params.max_price,
+        location: params.location,
+        language: params.language,
       },
     });
   }

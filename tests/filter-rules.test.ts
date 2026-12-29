@@ -143,12 +143,7 @@ describe("StreamClient.listFilterRules", () => {
   beforeEach(() => vi.unstubAllGlobals());
 
   it("sends GET to /v1/twitter/stream/filter-rules with defaults", async () => {
-    const listResponse: FilterRuleListResponse = {
-      rules: [RULE_FIXTURE],
-      total: 1,
-      limit: 20,
-      offset: 0,
-    };
+    const listResponse = { rules: [RULE_FIXTURE], total: 1, page: 1, page_size: 20 };
     mockFetch(listResponse);
     const client = makeClient();
 
@@ -157,26 +152,37 @@ describe("StreamClient.listFilterRules", () => {
     const { url, init } = capturedRequest();
     expect(init.method ?? "GET").toBe("GET");
     expect(url).toContain("/v1/twitter/stream/filter-rules");
-    expect(url).toContain("limit=20");
-    expect(url).toContain("offset=0");
+    expect(url).toContain("page=1");
+    expect(url).toContain("page_size=20");
     expect(result.rules).toHaveLength(1);
     expect(result.total).toBe(1);
   });
 
-  it("passes status, limit, and offset as query params", async () => {
-    mockFetch({ rules: [], total: 0, limit: 10, offset: 5 });
-    const client = makeClient();
+  it.each([
+    [
+      { limit: 10, offset: 25 },
+      { page: 3, page_size: 10 },
+    ],
+    [{ limit: 500 }, { page: 1, page_size: 100 }],
+    [
+      { page: 2, pageSize: 50 },
+      { page: 2, page_size: 50 },
+    ],
+  ])("turns %o into the page the API takes", async (options, sent) => {
+    mockFetch({ rules: [], total: 0, ...sent });
 
-    await client.twitter.stream.listFilterRules({
+    const result: FilterRuleListResponse = await makeClient().twitter.stream.listFilterRules({
       status: "paused",
-      limit: 10,
-      offset: 5,
+      ...options,
     });
 
-    const { url } = capturedRequest();
-    expect(url).toContain("status=paused");
-    expect(url).toContain("limit=10");
-    expect(url).toContain("offset=5");
+    expect(Object.fromEntries(new URL(capturedRequest().url).searchParams)).toEqual({
+      status: "paused",
+      page: String(sent.page),
+      page_size: String(sent.page_size),
+    });
+    expect(result.limit).toBe(sent.page_size);
+    expect(result.offset).toBe((sent.page - 1) * sent.page_size);
   });
 });
 

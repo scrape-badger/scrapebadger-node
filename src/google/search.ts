@@ -14,7 +14,7 @@ import type {
 } from "./types.js";
 
 /** Params that only full Search takes; the Light endpoint can't be upgraded. */
-const FULL_SEARCH_ONLY = ["mode", "ai_overview", "expand_related_questions"] as const;
+const FULL_SEARCH_ONLY = ["mode", "ai_overview", "expand_related_questions", "pages"] as const;
 
 /** Most results one `POST /v1/google/resolve` request takes. */
 const RESOLVE_MAX_RESULTS = 25;
@@ -86,6 +86,9 @@ export class SearchClient {
    * });
    * ```
    */
+  async search(
+    params: GoogleSearchParams & { output: "html"; pages: 2 | 3 }
+  ): Promise<GoogleResponse>;
   async search(params: GoogleSearchParams & { output: "html" }): Promise<string>;
   async search(params: GoogleSearchParams & { output?: "json" }): Promise<GoogleResponse>;
   async search(params: GoogleSearchParams): Promise<GoogleResponse | string>;
@@ -144,16 +147,20 @@ export class SearchClient {
    * ```
    */
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions"> & { output: "html" }
+    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages"> & {
+      output: "html";
+    }
   ): Promise<string>;
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions"> & { output?: "json" }
+    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages"> & {
+      output?: "json";
+    }
   ): Promise<GoogleLightResponse>;
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions">
+    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages">
   ): Promise<GoogleLightResponse | string>;
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions">
+    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages">
   ): Promise<GoogleLightResponse | string> {
     // Strip the full-Search controls even when an untyped caller passes them.
     const light: Record<string, string | number | boolean | undefined> = { ...params };

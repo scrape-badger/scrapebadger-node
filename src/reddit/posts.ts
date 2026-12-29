@@ -41,7 +41,7 @@ export class PostsClient {
    *
    * @param options - Request parameters.
    * @param options.subreddit - Subreddit name (without r/). If omitted, returns site-wide posts.
-   * @param options.sort - Sort order (hot, new, top, rising, controversial).
+   * @param options.sort - Sort order (hot, new, top, rising, controversial, best).
    * @param options.time - Time filter for top/controversial (hour, day, week, month, year, all).
    * @param options.after - Pagination cursor for the next page.
    * @param options.limit - Number of results to return (max 100).
@@ -63,17 +63,19 @@ export class PostsClient {
   async trending(
     options: {
       subreddit?: string;
-      sort?: "hot" | "new" | "top" | "rising" | "controversial";
+      sort?: "hot" | "new" | "top" | "rising" | "controversial" | "best";
       time?: "hour" | "day" | "week" | "month" | "year" | "all";
       after?: string;
       limit?: number;
     } = {}
   ): Promise<TrendingPostsResponse> {
-    return this.client.request<TrendingPostsResponse>("/v1/reddit/posts", {
+    const path = options.subreddit
+      ? `/v1/reddit/subreddits/${options.subreddit}/posts`
+      : "/v1/reddit/posts/trending";
+    return this.client.request<TrendingPostsResponse>(path, {
       params: {
-        subreddit: options.subreddit,
         sort: options.sort,
-        time: options.time,
+        t: options.time,
         after: options.after,
         limit: options.limit,
       },

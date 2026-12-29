@@ -81,7 +81,12 @@ export class VideosClient {
     options: TikTokCommentsParams = {}
   ): Promise<CommentListResponse> {
     return this.client.request<CommentListResponse>(`/v1/tiktok/videos/${videoId}/comments`, {
-      params: { region: options.region, count: options.count, cursor: options.cursor },
+      params: {
+        region: options.region,
+        count: options.count,
+        cursor: options.cursor,
+        username: options.username,
+      },
     });
   }
 
@@ -102,6 +107,7 @@ export class VideosClient {
         region: options.region,
         count: options.count,
         cursor: options.cursor,
+        username: options.username,
       },
     });
   }
@@ -115,7 +121,12 @@ export class VideosClient {
    */
   async related(videoId: string, options: TikTokRelatedParams = {}): Promise<VideoListResponse> {
     return this.client.request<VideoListResponse>(`/v1/tiktok/videos/${videoId}/related`, {
-      params: { region: options.region, count: options.count, cursor: options.cursor },
+      params: {
+        region: options.region,
+        count: options.count,
+        cursor: options.cursor,
+        username: options.username,
+      },
     });
   }
 
@@ -131,7 +142,7 @@ export class VideosClient {
     options: TikTokTranscriptParams = {}
   ): Promise<TranscriptResponse> {
     return this.client.request<TranscriptResponse>(`/v1/tiktok/videos/${videoId}/transcript`, {
-      params: { region: options.region },
+      params: { region: options.region, username: options.username },
     });
   }
 

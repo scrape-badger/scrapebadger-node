@@ -29,6 +29,11 @@ export interface ChatGPTAskParams {
    * login.
    */
   image_url?: string;
+  /**
+   * The image to attach, base64-encoded, instead of `image_url`. The request is
+   * then sent as a POST.
+   */
+  image_base64?: string;
 }
 
 /** Parameters for the brand-visibility endpoint. */

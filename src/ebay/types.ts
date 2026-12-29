@@ -480,6 +480,12 @@ export interface EbaySearchParams {
   max_price?: number;
   /** Restrict to free-shipping listings */
   free_shipping?: boolean;
+  /** Item-location filter */
+  location?: EbayLocation;
+  /** Listing-language filter */
+  language?: EbayLanguage;
+  /** Buyer's postal code, in the marketplace's own country, that delivery is priced for */
+  postal_code?: string;
 }
 
 /**
@@ -542,12 +548,18 @@ export interface EbayCompletedParams {
   min_price?: number;
   /** Maximum price filter */
   max_price?: number;
+  /** Item-location filter */
+  location?: EbayLocation;
+  /** Listing-language filter */
+  language?: EbayLanguage;
 }
 
 /** Options for the item detail endpoint. */
 export interface EbayItemParams {
   /** Marketplace domain (default: "com") */
   domain?: string;
+  /** Buyer's postal code, in the marketplace's own country, that delivery is priced for */
+  postal_code?: string;
 }
 
 /** Options for the item reviews endpoint. */

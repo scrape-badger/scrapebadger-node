@@ -59,12 +59,12 @@ export class ProductsClient {
    * Get all-seller offers (and the buybox winner) for an ASIN.
    *
    * @param asin - The product ASIN.
-   * @param options - Optional parameters (domain, zip).
+   * @param options - Optional parameters (domain, zip, page).
    * @returns Offers response with the buybox winner and full offer list.
    */
   async offers(asin: string, options: AmazonOffersParams = {}): Promise<OffersResponse> {
     return this.client.request<OffersResponse>(`/v1/amazon/products/${asin}/offers`, {
-      params: { domain: options.domain, zip: options.zip },
+      params: { domain: options.domain, zip: options.zip, page: options.page },
     });
   }
 
@@ -84,6 +84,10 @@ export class ProductsClient {
         star: options.star,
         verified_only: options.verified_only,
         media_only: options.media_only,
+        mode: options.mode,
+        max_pages: options.max_pages,
+        per_star: options.per_star,
+        limit: options.limit,
       },
     });
   }

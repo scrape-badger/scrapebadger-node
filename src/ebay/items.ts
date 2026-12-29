@@ -37,13 +37,13 @@ export class ItemsClient {
    * Get a single eBay listing's full detail.
    *
    * @param itemId - The eBay item id.
-   * @param options - Optional parameters (domain).
+   * @param options - Optional parameters (domain, postal_code).
    * @returns Item detail including specifics, shipping, and seller summary.
    * @throws NotFoundError - If the item doesn't exist.
    */
   async get(itemId: string, options: EbayItemParams = {}): Promise<ItemDetailResponse> {
     return this.client.request<ItemDetailResponse>(`/v1/ebay/items/${itemId}`, {
-      params: { domain: options.domain },
+      params: { domain: options.domain, postal_code: options.postal_code },
     });
   }
 

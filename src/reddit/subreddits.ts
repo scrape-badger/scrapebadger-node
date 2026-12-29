@@ -96,7 +96,7 @@ export class SubredditsClient {
     return this.client.request<SubredditPostsResponse>(`/v1/reddit/subreddits/${subreddit}/posts`, {
       params: {
         sort: options.sort,
-        time: options.time,
+        t: options.time,
         after: options.after,
         limit: options.limit,
       },

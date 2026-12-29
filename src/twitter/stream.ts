@@ -199,6 +199,7 @@ export class StreamClient {
     };
     if (params.webhookUrl !== undefined) body["webhook_url"] = params.webhookUrl;
     if (params.webhookSecret !== undefined) body["webhook_secret"] = params.webhookSecret;
+    if (params.filterTypes !== undefined) body["filter_types"] = params.filterTypes;
 
     return this.client.request<StreamMonitor>("/v1/twitter/stream/monitors", {
       method: "POST",
@@ -279,6 +280,7 @@ export class StreamClient {
     if (params.status !== undefined) body["status"] = params.status;
     if (params.webhookUrl !== undefined) body["webhook_url"] = params.webhookUrl;
     if (params.webhookSecret !== undefined) body["webhook_secret"] = params.webhookSecret;
+    if (params.filterTypes !== undefined) body["filter_types"] = params.filterTypes;
 
     return this.client.request<StreamMonitor>(`/v1/twitter/stream/monitors/${monitorId}`, {
       method: "PATCH",
@@ -435,7 +437,9 @@ export class StreamClient {
   /**
    * List filter rules for the authenticated API key.
    *
-   * @param options - Filter and pagination options.
+   * @param options - Filter and pagination options. The API returns whole
+   *   pages: `limit` is the page size when `pageSize` is not given, and
+   *   `offset` gives the page that holds it when `page` is not given.
    * @returns FilterRuleListResponse with pagination metadata.
    *
    * @example
@@ -450,15 +454,18 @@ export class StreamClient {
     status?: FilterRuleResponse["status"];
     limit?: number;
     offset?: number;
+    /** Page number (1-indexed) */
+    page?: number;
+    /** Results per page (1-100) */
+    pageSize?: number;
   }): Promise<FilterRuleListResponse> {
-    const params: Record<string, string | number | boolean | undefined> = {
-      limit: options?.limit ?? 20,
-      offset: options?.offset ?? 0,
-      status: options?.status,
-    };
-    return this.client.request<FilterRuleListResponse>("/v1/twitter/stream/filter-rules", {
-      params,
-    });
+    const pageSize = options?.pageSize ?? Math.max(1, Math.min(options?.limit ?? 20, 100));
+    const page = options?.page ?? Math.floor((options?.offset ?? 0) / Math.max(pageSize, 1)) + 1;
+    const result = await this.client.request<FilterRuleListResponse>(
+      "/v1/twitter/stream/filter-rules",
+      { params: { page, page_size: pageSize, status: options?.status } }
+    );
+    return { ...result, limit: pageSize, offset: (page - 1) * pageSize };
   }
 
   /**
