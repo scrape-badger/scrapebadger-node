@@ -489,7 +489,7 @@ export interface UserAbout {
  */
 export interface UserIds {
   /** List of user IDs */
-  ids: number[];
+  ids: string[];
   /** Cursor for pagination */
   next_cursor?: string;
 }
