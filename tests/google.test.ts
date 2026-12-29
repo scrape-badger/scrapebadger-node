@@ -163,6 +163,12 @@ describe("SearchClient", () => {
     expect(capturedUrl().searchParams.has("include_ads")).toBe(false);
   });
 
+  it("sends include_ads on shopping search", async () => {
+    mockFetch({ ads: [] });
+    await makeClient().google.shopping.search({ q: "cafea boabe", gl: "ro", include_ads: true });
+    expect(capturedUrl().searchParams.get("include_ads")).toBe("true");
+  });
+
   it("sends expand_related_questions=true", async () => {
     mockFetch({ related_questions: [] });
     await makeClient().google.search.search({ q: "headphones", expand_related_questions: true });
