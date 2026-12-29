@@ -110,6 +110,16 @@ export interface GoogleSearchParams {
    */
   expand_related_questions?: boolean | number;
   /**
+   * When true and the results page has no text ads, read them from Google's
+   * ad preview for the same search, country and location.
+   * `search_metadata.ads_status` then says `"present"`, `"absent"` (Google sent
+   * the preview and it had no ads) or `"unavailable"` (a retry may return
+   * them). Those ads' `link` is the advertiser's website. First page of JSON
+   * results only. Adds a few seconds when the preview is needed. Upgrades
+   * `mode: "fast"` to full. Not accepted by `/v1/google/light/search`.
+   */
+  include_ads?: boolean;
+  /**
    * `"full"` (default): the complete SERP with every block. `"fast"`:
    * Google's lite `gbv=1` page, organic results and related searches only,
    * with a 12-second processing budget (past it the API returns `503` with
