@@ -153,6 +153,16 @@ describe("SearchClient", () => {
     expect(url.searchParams.has("expand_related_questions")).toBe(false);
   });
 
+  it("sends include_ads on search, never on light", async () => {
+    mockFetch({ ads: [] });
+    await makeClient().google.search.search({ q: "crm software", include_ads: true });
+    expect(capturedUrl().searchParams.get("include_ads")).toBe("true");
+    mockFetch({ organic_results: [] });
+    // An untyped caller may still pass it.
+    await makeClient().google.search.light({ q: "crm", include_ads: true } as { q: string });
+    expect(capturedUrl().searchParams.has("include_ads")).toBe(false);
+  });
+
   it("sends expand_related_questions=true", async () => {
     mockFetch({ related_questions: [] });
     await makeClient().google.search.search({ q: "headphones", expand_related_questions: true });

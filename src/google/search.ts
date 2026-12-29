@@ -14,7 +14,13 @@ import type {
 } from "./types.js";
 
 /** Params that only full Search takes; the Light endpoint can't be upgraded. */
-const FULL_SEARCH_ONLY = ["mode", "ai_overview", "expand_related_questions", "pages"] as const;
+const FULL_SEARCH_ONLY = [
+  "mode",
+  "ai_overview",
+  "expand_related_questions",
+  "include_ads",
+  "pages",
+] as const;
 
 /** Most results one `POST /v1/google/resolve` request takes. */
 const RESOLVE_MAX_RESULTS = 25;
@@ -147,20 +153,26 @@ export class SearchClient {
    * ```
    */
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages"> & {
+    params: Omit<
+      GoogleSearchParams,
+      "mode" | "expand_related_questions" | "include_ads" | "pages"
+    > & {
       output: "html";
     }
   ): Promise<string>;
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages"> & {
+    params: Omit<
+      GoogleSearchParams,
+      "mode" | "expand_related_questions" | "include_ads" | "pages"
+    > & {
       output?: "json";
     }
   ): Promise<GoogleLightResponse>;
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages">
+    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "include_ads" | "pages">
   ): Promise<GoogleLightResponse | string>;
   async light(
-    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "pages">
+    params: Omit<GoogleSearchParams, "mode" | "expand_related_questions" | "include_ads" | "pages">
   ): Promise<GoogleLightResponse | string> {
     // Strip the full-Search controls even when an untyped caller passes them.
     const light: Record<string, string | number | boolean | undefined> = { ...params };
