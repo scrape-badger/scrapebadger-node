@@ -12,6 +12,7 @@ import type {
   ScreenshotResult,
   ExtractDataOptions,
   ExtractResult,
+  HostPreset,
 } from "./types.js";
 
 const BATCH_GONE =
@@ -106,6 +107,10 @@ export class WebClient {
     if (options.contentType !== undefined) body.content_type = options.contentType;
     if (options.proxyTier !== undefined) body.proxy_tier = options.proxyTier;
     if (options.evalJs !== undefined) body.eval_js = options.evalJs;
+    if (options.waitUntil !== undefined) body.wait_until = options.waitUntil;
+    if (options.followRedirects !== undefined) body.follow_redirects = options.followRedirects;
+    if (options.blockDetection !== undefined) body.block_detection = options.blockDetection;
+    if (options.preset !== undefined) body.preset = options.preset;
 
     if (options.rawContent) {
       return this.scrapeRaw(body);
@@ -164,6 +169,7 @@ export class WebClient {
       video_url: null,
       headers: {},
       blocking_detected: false,
+      initial_status_code: int("x-scrape-initial-status-code") || undefined,
     } as ScrapeResult;
   }
 
@@ -186,6 +192,17 @@ export class WebClient {
       aiExtract: true,
       aiPrompt: prompt,
     });
+  }
+
+  /**
+   * Look up the settings recommended for a site. Free.
+   *
+   * @param host - The site's host, e.g. "www.example.com"
+   * @returns The recommended settings and their price, which of them are fixed
+   *   on this host, and how often they got the page
+   */
+  async preset(host: string): Promise<HostPreset> {
+    return this.client.request<HostPreset>(`/v1/web/presets/${encodeURIComponent(host)}`);
   }
 
   /**

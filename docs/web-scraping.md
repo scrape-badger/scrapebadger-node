@@ -103,6 +103,35 @@ const result = await client.web.scrape("https://scrapebadger.com", {
 });
 ```
 
+### Site Presets
+
+For many sites we know which settings get through. `preset()` shows them, and it is free:
+
+```typescript
+const info = await client.web.preset("www.example.com");
+console.log(info.mode, info.preset, info.success_rate); // mode: none, recommended or enforced
+```
+
+Your own options win over a recommended preset, one at a time. On an enforced one the settings
+in `info.locked` always apply. Every result says what was used:
+
+```typescript
+const result = await client.web.scrape("https://www.example.com/", { preset: "prefer" });
+console.log(result.preset?.used, result.preset?.ignored);
+```
+
+`preset: "prefer"` lets the preset win over your options; `preset: "off"` does not use it.
+
+### Redirects and Blocked-Looking Pages
+
+```typescript
+const result = await client.web.scrape("http://example.com/old", { followRedirects: false });
+console.log(result.status_code, result.headers.location);
+```
+
+When redirects are followed, `result.initial_status_code` and `result.redirects` list them. If a
+site's real pages are mistaken for a block, `blockDetection: false` returns them as they are.
+
 ## API Reference
 
 | Method | Description |
