@@ -14,4 +14,7 @@ export type {
   ExtractDataOptions,
   ExtractResult,
   ProxyTier,
+  PresetSettings,
+  HostPreset,
+  PresetReport,
 } from "./types.js";

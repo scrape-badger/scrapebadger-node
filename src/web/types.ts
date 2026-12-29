@@ -80,6 +80,66 @@ export interface ScrapeOptions {
    * value replaces the page HTML in `content`. Browser rendering only.
    */
   evalJs?: string;
+  /**
+   * When a rendered page is ready (default: "domcontentloaded"); "networkidle"
+   * is no network requests for 500 ms. Needs `renderJs`.
+   */
+  waitUntil?: "commit" | "domcontentloaded" | "load" | "networkidle";
+  /**
+   * `false` returns the first answer, such as a 301 with its Location header.
+   * Plain requests only: it cannot be combined with browser options.
+   */
+  followRedirects?: boolean;
+  /**
+   * `false` returns whatever the site answered, even a page that looks blocked
+   * or empty. It is billed.
+   */
+  blockDetection?: boolean;
+  /**
+   * How to use the settings known to work for the site: "auto" (default) lets
+   * your options win, "prefer" lets the preset win, "off" does not use it. See
+   * {@link WebClient.preset}.
+   */
+  preset?: "auto" | "prefer" | "off";
+}
+
+/** The settings recommended for a site. */
+export interface PresetSettings {
+  /** `http` is a plain request, `browser` renders the page. */
+  engine: "auto" | "http" | "browser";
+  proxy_tier: ProxyTier;
+  /** ISO country code, or null when any works. */
+  country: string | null;
+  anti_bot: boolean;
+  /** What a plain request with these settings usually costs. */
+  credits: number;
+}
+
+/** A site's preset, from {@link WebClient.preset}. */
+export interface HostPreset {
+  host: string;
+  /**
+   * `recommended`: your own options win over it. `enforced`: the settings in
+   * `locked` always apply. `none`: no preset.
+   */
+  mode: "none" | "recommended" | "enforced";
+  /** What a request cannot change on this host. */
+  locked: Array<"engine" | "proxy" | "country" | "headers">;
+  preset: PresetSettings | null;
+  /** Share of recent requests with the preset that returned the page (0 to 1); null when too few. */
+  success_rate: number | null;
+  requests: number;
+}
+
+/** What a site's preset did to one request. */
+export interface PresetReport {
+  mode: "none" | "recommended" | "enforced";
+  applied: boolean;
+  /** The settings that fetched the page. */
+  used: { engine: string; proxy_tier: string; country: string | null };
+  /** Your options that were not used on this site, and why. */
+  ignored: Array<{ param: string; reason: string }>;
+  recommended: PresetSettings | null;
 }
 
 export interface ScrapeResult {
@@ -134,6 +194,14 @@ export interface ScrapeResult {
    * `422 js_scenario_failed`. Null when no scenario ran.
    */
   js_scenario_report?: JsScenarioStepReport[] | null;
+  /** The URL as you sent it; `url` is the page it ended on. */
+  requested_url?: string;
+  /** Status of the first answer: 301 for a redirected URL, whose page has its own in `status_code`. */
+  initial_status_code?: number;
+  /** The redirects before the page, in order. */
+  redirects?: Array<{ url: string; status_code: number }>;
+  /** What the site's preset did to this request. Not set with `rawContent`. */
+  preset?: PresetReport;
 }
 
 export interface JsScenarioStepReport {

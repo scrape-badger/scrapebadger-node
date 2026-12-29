@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.99.0] - 2026-12-30
+
+### Added
+- `web.preset(host)`: the settings recommended for a site, their price, and which of them are fixed there. Free.
+- `web.scrape` and `web.extract`: `preset` ("auto", "prefer" or "off"), `waitUntil`, `followRedirects` and `blockDetection`.
+- `ScrapeResult`: `preset` (what the site's preset did to the request), `requested_url`, `initial_status_code` and `redirects`.
+
 ## [0.98.0] - 2026-12-29
 
 ### Added
