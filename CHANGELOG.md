@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `google.aiMode.search()`: each reference is typed with `domain`, `link_token` and `retry_after_seconds`. A source whose `link` is still a Google redirect has a token; `google.search.resolveAll(references)` returns its own URL.
+
 ## [0.96.0] - 2026-12-28
 
 ### Added

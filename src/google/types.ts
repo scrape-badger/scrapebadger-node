@@ -753,6 +753,15 @@ export interface AiReference {
   favicon?: string | null;
   thumbnail?: string | null;
   index?: number | null;
+  /** The site of the cited page; `null` when it is not known yet. */
+  domain?: string | null;
+  /**
+   * Set while `link` is still a Google redirect: pass the reference to
+   * `google.search.resolveAll` to get the page's own URL.
+   */
+  link_token?: string | null;
+  /** Seconds to wait before resolving `link_token`. */
+  retry_after_seconds?: number | null;
 }
 
 /** One item inside a `list` text block. */
