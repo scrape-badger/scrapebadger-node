@@ -575,6 +575,14 @@ export interface ShoppingSearchParams {
   shoprs?: string;
   /** Number of results to skip. Not used when `page` is above 0. */
   start?: number;
+  /**
+   * When true and the results page has no sponsored products, read them from
+   * Google's ad preview for the same search and country. `ads_status` then says
+   * `"present"`, `"absent"` (Google sent the preview and it had none) or
+   * `"unavailable"` (a retry may return them). First page only. Adds a few
+   * seconds when the preview is needed.
+   */
+  include_ads?: boolean;
 }
 
 /**
