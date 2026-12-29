@@ -126,6 +126,11 @@ export interface HostPreset {
   /** What a request cannot change on this host. */
   locked: Array<"engine" | "proxy" | "country" | "headers">;
   preset: PresetSettings | null;
+  /**
+   * What a request that renders runs on instead, on a host whose preset is a
+   * plain request; null when nothing special is known.
+   */
+  rendering?: PresetSettings | null;
   /** Share of recent requests with the preset that returned the page (0 to 1); null when too few. */
   success_rate: number | null;
   requests: number;
