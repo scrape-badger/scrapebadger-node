@@ -196,6 +196,8 @@ export interface Tweet {
   user_verified?: boolean;
   /** Author's Twitter Blue verification status */
   user_is_blue_verified?: boolean;
+  /** Whether the author's posts are protected (private); null when X does not say */
+  user_protected?: boolean | null;
   /** Author's account creation date */
   user_created_at?: string;
 
