@@ -1086,6 +1086,20 @@ describe("Small Google sub-clients", () => {
     const url = capturedUrl();
     expect(url.pathname).toBe("/v1/google/lens/search");
     expect(url.searchParams.get("url")).toBe("https://example.com/dog.jpg");
+    expect(url.searchParams.has("image_only_fallback")).toBe(false);
+  });
+
+  it("lens image_only_fallback", async () => {
+    mockFetch({});
+    const client = makeClient();
+    await client.google.lens.search({
+      url: "https://example.com/dog.jpg",
+      query: "tiktok",
+      image_only_fallback: true,
+    });
+    const url = capturedUrl();
+    expect(url.searchParams.get("query")).toBe("tiktok");
+    expect(url.searchParams.get("image_only_fallback")).toBe("true");
   });
 
   it("products", async () => {

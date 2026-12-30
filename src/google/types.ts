@@ -914,6 +914,13 @@ export interface LensSearchParams {
    * returned and `warnings` says the filter was not applied.
    */
   exact_matches?: boolean;
+  /**
+   * Google does not answer some texts, whatever the image. `true` then returns
+   * the matches for the image alone instead of an error, after about 15
+   * seconds. `query_applied` in the response says whether `query` was used, and
+   * `warnings` says when it was not. (default: false)
+   */
+  image_only_fallback?: boolean;
 }
 
 // ===== Products =====
