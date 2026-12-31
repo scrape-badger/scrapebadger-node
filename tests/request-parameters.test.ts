@@ -157,16 +157,10 @@ const CASES: [name: string, call: Call, request: string, sent: Record<string, un
     { query: "cats", cursor: "next" },
   ],
   [
-    "instagram.locations.search near a point",
+    "instagram.locations.search",
     (c) => c.instagram.locations.search({ lat: 40.7, lng: -74 }),
     "GET /v1/instagram/locations/search",
     { lat: "40.7", lng: "-74" },
-  ],
-  [
-    "instagram.locations.search by name",
-    (c) => c.instagram.locations.search("paris"),
-    "GET /v1/instagram/locations/search",
-    { query: "paris" },
   ],
   [
     "instagram.audio.trending",

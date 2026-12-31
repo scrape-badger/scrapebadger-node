@@ -87,12 +87,11 @@ export class LocationsClient {
 
   /**
    * Search the places near a point. They have no `pk`: the one the other location
-   * methods take is `location.pk` of a post. For a name, Instagram answers with an
-   * empty list at present.
+   * methods take is `location.pk` of a post.
    */
-  async search(near: string | { lat: number; lng: number }): Promise<Paginated<Location>> {
+  async search(near: { lat: number; lng: number }): Promise<Paginated<Location>> {
     return this.client.request<Paginated<Location>>("/v1/instagram/locations/search", {
-      params: typeof near === "string" ? { query: near } : { lat: near.lat, lng: near.lng },
+      params: { lat: near.lat, lng: near.lng },
     });
   }
 }
