@@ -151,6 +151,42 @@ const CASES: [name: string, call: Call, request: string, sent: Record<string, un
     { query: "cats", cursor: "next" },
   ],
   [
+    "instagram.search.reels",
+    (c) => c.instagram.search.reels("cats", { cursor: "next" }),
+    "GET /v1/instagram/search/reels",
+    { query: "cats", cursor: "next" },
+  ],
+  [
+    "instagram.locations.search near a point",
+    (c) => c.instagram.locations.search({ lat: 40.7, lng: -74 }),
+    "GET /v1/instagram/locations/search",
+    { lat: "40.7", lng: "-74" },
+  ],
+  [
+    "instagram.locations.search by name",
+    (c) => c.instagram.locations.search("paris"),
+    "GET /v1/instagram/locations/search",
+    { query: "paris" },
+  ],
+  [
+    "instagram.audio.trending",
+    (c) => c.instagram.audio.trending({ product: "music_in_feed" }),
+    "GET /v1/instagram/audio/trending",
+    { product: "music_in_feed" },
+  ],
+  [
+    "instagram.users.highlight",
+    (c) => c.instagram.users.highlight("1"),
+    "GET /v1/instagram/highlights/1",
+    {},
+  ],
+  [
+    "instagram.users.story",
+    (c) => c.instagram.users.story("1"),
+    "GET /v1/instagram/stories/1",
+    {},
+  ],
+  [
     "twitter.tweets.getById",
     (c) => c.twitter.tweets.getById("1", { cursor: "next" }),
     "GET /v1/twitter/tweets/tweet/1",

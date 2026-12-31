@@ -117,7 +117,10 @@ export class UsersClient {
     });
   }
 
-  /** Search within a user's followers by name/username. */
+  /**
+   * Search within a user's followers by name/username. The matches come in one
+   * page: `amount` and `cursor` have no effect.
+   */
   async searchFollowers(
     username: string,
     query: string,
@@ -139,6 +142,16 @@ export class UsersClient {
   /** Get a user's story highlights. */
   async highlights(username: string): Promise<Paginated<Highlight>> {
     return this.client.request<Paginated<Highlight>>(`/v1/instagram/users/${username}/highlights`);
+  }
+
+  /** Get one live story by the `pk` that `stories` gives. */
+  async story(storyPk: string): Promise<Media> {
+    return this.client.request<Media>(`/v1/instagram/stories/${storyPk}`);
+  }
+
+  /** Get one highlight with its stories, by the `pk` that `highlights` gives. */
+  async highlight(highlightPk: string): Promise<Highlight> {
+    return this.client.request<Highlight>(`/v1/instagram/highlights/${highlightPk}`);
   }
 
   private async media(

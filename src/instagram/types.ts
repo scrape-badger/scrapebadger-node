@@ -78,6 +78,8 @@ export interface Highlight {
   title: string;
   media_count: number;
   cover_media_url: string | null;
+  /** The stories, when one highlight is read by its `pk`. */
+  items?: Media[];
 }
 
 /** oEmbed metadata for a media permalink. */
@@ -200,6 +202,15 @@ export interface Paginated<T> {
   next_cursor: string | null;
   /** Whether another page is available. */
   has_more: boolean;
+}
+
+/** Reels for a keyword, as Instagram sends them. */
+export interface SearchReelsResponse {
+  reels_serp_modules: Array<{ clips?: Array<{ media?: Record<string, unknown> }> }>;
+  /** Cursor to pass as `cursor` for the next page (null when exhausted). */
+  next_cursor: string | null;
+  has_more: boolean;
+  [key: string]: unknown;
 }
 
 /** Blended "top"/autocomplete search results (mixed entity types). */
