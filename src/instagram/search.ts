@@ -1,7 +1,7 @@
 /**
  * Instagram Search API client.
  *
- * Searches users, hashtags, places, the "top" blended results, reels, and
+ * Searches users, hashtags, the "top" blended results, reels, and
  * music, plus a lightweight autocomplete/typeahead.
  */
 
@@ -9,7 +9,6 @@ import type { BaseClient } from "../internal/client.js";
 import type {
   Audio,
   Hashtag,
-  Location,
   Paginated,
   SearchReelsResponse,
   SearchTopResponse,
@@ -48,16 +47,6 @@ export class SearchClient {
   /** Search hashtags. */
   async hashtags(query: string): Promise<Paginated<Hashtag>> {
     return this.client.request<Paginated<Hashtag>>("/v1/instagram/search/hashtags", {
-      params: { query },
-    });
-  }
-
-  /**
-   * Search places by name. Instagram answers with an empty list at present. Use
-   * `instagram.locations.search({ lat, lng })` for the places near a point.
-   */
-  async places(query: string): Promise<Paginated<Location>> {
-    return this.client.request<Paginated<Location>>("/v1/instagram/search/places", {
       params: { query },
     });
   }

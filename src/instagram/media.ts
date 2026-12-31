@@ -2,7 +2,7 @@
  * Instagram Media API client.
  *
  * Fetches media details, oEmbed metadata, comments, comment replies, and the
- * users who liked a media or a comment.
+ * users who liked a media.
  */
 
 import type { BaseClient } from "../internal/client.js";
@@ -69,13 +69,6 @@ export class MediaClient {
     return this.client.request<Paginated<Comment>>(
       `/v1/instagram/media/${code}/comments/${commentId}/replies`,
       { params: { amount: options.amount, cursor: options.cursor } }
-    );
-  }
-
-  /** Get the users who liked a comment. */
-  async commentLikers(code: string, commentId: string): Promise<Paginated<UserShort>> {
-    return this.client.request<Paginated<UserShort>>(
-      `/v1/instagram/media/${code}/comments/${commentId}/likers`
     );
   }
 }

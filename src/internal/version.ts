@@ -6,4 +6,4 @@
  *
  * @internal
  */
-export const SDK_VERSION = "0.103.0";
+export const SDK_VERSION = "0.104.0";
