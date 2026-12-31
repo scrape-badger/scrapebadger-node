@@ -263,10 +263,12 @@ export class UsersClient {
     username: string,
     options: PaginationOptions & { count?: number } = {}
   ): Promise<UserIds> {
-    const response = await this.client.request<{ data?: { user_ids?: (string | number)[] }; next_cursor?: string }>(
-      `/v1/twitter/users/${username}/follower_ids`,
-      { params: { count: options.count ?? 5000, cursor: options.cursor } }
-    );
+    const response = await this.client.request<{
+      data?: { user_ids?: (string | number)[] };
+      next_cursor?: string;
+    }>(`/v1/twitter/users/${username}/follower_ids`, {
+      params: { count: options.count ?? 5000, cursor: options.cursor },
+    });
     return {
       ids: (response.data?.user_ids ?? []).map(String),
       next_cursor: response.next_cursor,
@@ -286,10 +288,12 @@ export class UsersClient {
     username: string,
     options: PaginationOptions & { count?: number } = {}
   ): Promise<UserIds> {
-    const response = await this.client.request<{ data?: { user_ids?: (string | number)[] }; next_cursor?: string }>(
-      `/v1/twitter/users/${username}/following_ids`,
-      { params: { count: options.count ?? 5000, cursor: options.cursor } }
-    );
+    const response = await this.client.request<{
+      data?: { user_ids?: (string | number)[] };
+      next_cursor?: string;
+    }>(`/v1/twitter/users/${username}/following_ids`, {
+      params: { count: options.count ?? 5000, cursor: options.cursor },
+    });
     return {
       ids: (response.data?.user_ids ?? []).map(String),
       next_cursor: response.next_cursor,

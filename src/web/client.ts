@@ -320,6 +320,14 @@ export class WebClient {
     return this._gen.request("/v1/web/extract", { method: "POST", params, body });
   }
 
+  /** Get a host's preset. Generated from the OpenAPI spec; returns the raw response object. */
+  async getAHostSPreset(
+    host: string,
+    params: Record<string, string | number | boolean | undefined> = {}
+  ): Promise<Record<string, unknown>> {
+    return this._gen.request(`/v1/web/presets/${host}`, { params });
+  }
+
   /** Take a screenshot. Generated from the OpenAPI spec; returns the raw response object. */
   async takeAScreenshot(
     body?: unknown,
