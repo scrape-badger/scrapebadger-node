@@ -10,8 +10,8 @@ import type {
   Audio,
   Hashtag,
   Location,
-  Media,
   Paginated,
+  SearchReelsResponse,
   SearchTopResponse,
   UserShort,
 } from "./types.js";
@@ -52,17 +52,20 @@ export class SearchClient {
     });
   }
 
-  /** Search places/locations (global ranking). */
+  /**
+   * Search places by name. Instagram answers with an empty list at present. Use
+   * `instagram.locations.search({ lat, lng })` for the places near a point.
+   */
   async places(query: string): Promise<Paginated<Location>> {
     return this.client.request<Paginated<Location>>("/v1/instagram/search/places", {
       params: { query },
     });
   }
 
-  /** Search reels. */
-  async reels(query: string): Promise<Paginated<Media>> {
-    return this.client.request<Paginated<Media>>("/v1/instagram/search/reels", {
-      params: { query },
+  /** Search reels. Pass the `next_cursor` of an answer as `cursor` to get the next page. */
+  async reels(query: string, options: { cursor?: string } = {}): Promise<SearchReelsResponse> {
+    return this.client.request<SearchReelsResponse>("/v1/instagram/search/reels", {
+      params: { query, cursor: options.cursor },
     });
   }
 

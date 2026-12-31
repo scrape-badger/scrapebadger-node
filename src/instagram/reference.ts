@@ -47,7 +47,7 @@ export class HashtagsClient {
     return mediaFeed(this.client, `/v1/instagram/hashtags/${tag}/recent`, options);
   }
 
-  /** Get reels for a hashtag. */
+  /** Get reels for a hashtag, in one page (`cursor` has no effect). */
   async reels(
     tag: string,
     options: { amount?: number; cursor?: string } = {}
@@ -85,10 +85,14 @@ export class LocationsClient {
     return mediaFeed(this.client, `/v1/instagram/locations/${pk}/recent`, options);
   }
 
-  /** Search locations by name. */
-  async search(query: string): Promise<Paginated<Location>> {
+  /**
+   * Search the places near a point. They have no `pk`: the one the other location
+   * methods take is `location.pk` of a post. For a name, Instagram answers with an
+   * empty list at present.
+   */
+  async search(near: string | { lat: number; lng: number }): Promise<Paginated<Location>> {
     return this.client.request<Paginated<Location>>("/v1/instagram/locations/search", {
-      params: { query },
+      params: typeof near === "string" ? { query: near } : { lat: near.lat, lng: near.lng },
     });
   }
 }
@@ -106,7 +110,7 @@ export class AudioClient {
     return this.client.request<Audio>(`/v1/instagram/audio/${audioId}`);
   }
 
-  /** Get media that use an audio track. */
+  /** Get media that use an audio track (`amount` has no effect). */
   async media(
     audioId: string,
     options: { amount?: number; cursor?: string } = {}
@@ -114,8 +118,13 @@ export class AudioClient {
     return mediaFeed(this.client, `/v1/instagram/audio/${audioId}/media`, options);
   }
 
-  /** Get currently-trending audio tracks. */
-  async trending(): Promise<Paginated<Audio>> {
-    return this.client.request<Paginated<Audio>>("/v1/instagram/audio/trending");
+  /**
+   * Get currently-trending audio tracks. `product` is where the audio is used:
+   * "feed_post" (default), "music_in_feed" or "story_camera_clips_v2".
+   */
+  async trending(options: { product?: string } = {}): Promise<Paginated<Audio>> {
+    return this.client.request<Paginated<Audio>>("/v1/instagram/audio/trending", {
+      params: { product: options.product },
+    });
   }
 }

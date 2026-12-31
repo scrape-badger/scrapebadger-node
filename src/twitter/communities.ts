@@ -336,20 +336,4 @@ export class CommunitiesClient {
     };
     yield* paginate(fetchPage, options);
   }
-
-  /**
-   * Get the community timeline (tweets from communities you're in).
-   *
-   * @param options - Pagination options with optional count.
-   * @returns Paginated response containing community timeline tweets.
-   */
-  async getTimeline(
-    options: PaginationOptions & { count?: number } = {}
-  ): Promise<PaginatedResponse<Tweet>> {
-    const response = await this.client.request<{ data?: Tweet[]; next_cursor?: string }>(
-      "/v1/twitter/communities/timeline",
-      { params: { count: options.count ?? 20, cursor: options.cursor } }
-    );
-    return createPaginatedResponse(response.data ?? [], response.next_cursor);
-  }
 }

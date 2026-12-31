@@ -31,5 +31,6 @@ export type {
   Media as InstagramMedia,
   Comment as InstagramComment,
   Paginated as InstagramPaginated,
+  SearchReelsResponse as InstagramSearchReelsResponse,
   SearchTopResponse as InstagramSearchTopResponse,
 } from "./types.js";
