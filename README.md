@@ -281,8 +281,8 @@ const client = new ScrapeBadger({
   // Optional: Custom base URL (default: https://scrapebadger.com)
   baseUrl: "https://scrapebadger.com",
 
-  // Optional: Request timeout in milliseconds (default: 30000)
-  timeout: 30000,
+  // Set a fixed timeout in milliseconds to override the defaults below.
+  // timeout: 60000,
 
   // Optional: Maximum retry attempts (default: 10)
   maxRetries: 10,
@@ -291,6 +291,11 @@ const client = new ScrapeBadger({
   retryDelay: 1000,
 });
 ```
+
+By default, `client.google.aiMode.search()` waits up to 120 seconds per attempt
+so it can receive a slow answer or a `Retry-After` response. Other requests
+keep the 30-second client default. Setting `timeout` explicitly applies that
+value to AI Mode too, even if you set it to `30000`.
 
 ### Retry Behavior
 

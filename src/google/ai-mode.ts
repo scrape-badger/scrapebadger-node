@@ -14,6 +14,9 @@ export class AiModeClient {
   /**
    * Get an AI-generated answer from Google's AI Mode (udm=50).
    *
+   * By default this method waits up to 120 seconds per attempt. An explicit
+   * client `timeout` overrides that default, including a value of 30000.
+   *
    * The response carries structured `text_blocks` (prose, headings,
    * comparison `table` blocks and lists), a flat `references` list, a
    * compact `markdown` rendering and — unless `include_html: false` —
@@ -38,6 +41,7 @@ export class AiModeClient {
   async search(params: AiModeSearchParams): Promise<AiModeResponse> {
     return this.client.request<AiModeResponse>("/v1/google/ai-mode/search", {
       params: { ...params },
+      timeoutMs: this.client.config.aiModeTimeout,
     });
   }
 }

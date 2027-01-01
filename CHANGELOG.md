@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.105.1] - 2027-01-01
+
+### Fixed
+- Google AI Mode search now waits up to 120 seconds per attempt by default. This gives slower answers and `Retry-After` responses time to arrive before the SDK retries. Explicit timeouts and the default for other endpoints are unchanged. (SCR-824)
+
 ## [0.105.0] - 2027-01-01
 
 ### Added
