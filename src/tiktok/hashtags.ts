@@ -85,15 +85,12 @@ export class HashtagsClient {
     name: string,
     options: TikTokNewHashtagVideosParams = {}
   ): Promise<HashtagNewVideosResponse> {
-    return this.client.request<HashtagNewVideosResponse>(
-      `/v1/tiktok/hashtags/${name}/videos/new`,
-      {
-        params: {
-          region: options.region,
-          within_hours: options.withinHours,
-          cursor: options.cursor,
-        },
-      }
-    );
+    return this.client.request<HashtagNewVideosResponse>(`/v1/tiktok/hashtags/${name}/videos/new`, {
+      params: {
+        region: options.region,
+        within_hours: options.withinHours,
+        cursor: options.cursor,
+      },
+    });
   }
 }
