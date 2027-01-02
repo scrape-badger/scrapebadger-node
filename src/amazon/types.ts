@@ -675,12 +675,22 @@ export interface AmazonCategoryParams {
   sort_by?: string;
 }
 
-/** Options for seller storefront products / feedback endpoints. */
+/** Options for the seller feedback endpoint. */
 export interface AmazonSellerListParams {
   /** Amazon marketplace domain (default: "com") */
   domain?: string;
   /** Page number (1-indexed) */
   page?: number;
+}
+
+/** Options for the seller storefront products endpoint. */
+export interface AmazonSellerProductsParams extends AmazonSellerListParams {
+  /** Page number (1-indexed), up to 170 */
+  page?: number;
+  /** Lowest price, to the cent, in the marketplace's currency */
+  min_price?: number;
+  /** Highest price, to the cent, in the marketplace's currency */
+  max_price?: number;
 }
 
 /** Options for the seller profile endpoint. */

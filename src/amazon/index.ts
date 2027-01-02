@@ -74,6 +74,7 @@ export type {
   AmazonDealsParams,
   AmazonCategoryParams,
   AmazonSellerListParams,
+  AmazonSellerProductsParams,
   AmazonSellerParams,
   AmazonAutocompleteParams,
 } from "./types.js";
