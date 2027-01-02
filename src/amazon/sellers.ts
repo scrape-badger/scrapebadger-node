@@ -8,6 +8,7 @@ import type { BaseClient } from "../internal/client.js";
 import type {
   AmazonSellerParams,
   AmazonSellerListParams,
+  AmazonSellerProductsParams,
   SellerProfileResponse,
   SellerProductsResponse,
   SellerFeedbackResponse,
@@ -50,16 +51,25 @@ export class SellersClient {
   /**
    * Get a seller's storefront listings.
    *
+   * One storefront has at most 170 pages. Read a larger one in price ranges, and
+   * drop repeated ASINs: the order can shift between calls. A page past the end
+   * has no products and is not billed.
+   *
    * @param sellerId - The seller ID.
-   * @param options - Optional parameters (domain, page).
+   * @param options - Optional parameters (domain, page, min_price, max_price).
    * @returns Seller products response with result rows and pagination.
    */
   async products(
     sellerId: string,
-    options: AmazonSellerListParams = {}
+    options: AmazonSellerProductsParams = {}
   ): Promise<SellerProductsResponse> {
     return this.client.request<SellerProductsResponse>(`/v1/amazon/sellers/${sellerId}/products`, {
-      params: { domain: options.domain, page: options.page },
+      params: {
+        domain: options.domain,
+        page: options.page,
+        min_price: options.min_price,
+        max_price: options.max_price,
+      },
     });
   }
 

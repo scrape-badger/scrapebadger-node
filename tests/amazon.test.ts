@@ -602,6 +602,17 @@ describe("AmazonClient.sellers", () => {
     expect(result.products).toHaveLength(1);
   });
 
+  it("products sends a price range", async () => {
+    mockFetch(SELLER_PRODUCTS_FIXTURE);
+    await makeClient().amazon.sellers.products("A2L77EE7U53NWQ", {
+      min_price: 19.99,
+      max_price: 25,
+    });
+    const { url } = capturedRequest();
+    expect(url).toContain("min_price=19.99");
+    expect(url).toContain("max_price=25");
+  });
+
   it("feedback sends GET to /v1/amazon/sellers/{id}/feedback", async () => {
     mockFetch(SELLER_FEEDBACK_FIXTURE);
     const result = await makeClient().amazon.sellers.feedback("A2L77EE7U53NWQ");

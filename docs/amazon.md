@@ -67,6 +67,8 @@ const profile = await client.amazon.sellers.get("A2L77EE7U53NWQ");
 console.log(`${profile.seller.name}: ${profile.seller.rating}*`);
 
 const products = await client.amazon.sellers.products("A2L77EE7U53NWQ", { page: 1 });
+// At most 170 pages: read a larger storefront in price ranges.
+const cheap = await client.amazon.sellers.products("A2L77EE7U53NWQ", { max_price: 9.99 });
 const feedback = await client.amazon.sellers.feedback("A2L77EE7U53NWQ");
 ```
 

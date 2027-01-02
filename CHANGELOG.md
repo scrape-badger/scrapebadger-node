@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.106.0] - 2027-01-02
+
+### Added
+- Amazon `sellers.products`: `min_price` and `max_price`, to the cent. Pages go up to 170 now (20 before), which is as far as Amazon shows one storefront; read a larger one in price ranges. New type `AmazonSellerProductsParams`. (SCR-903)
+
 ## [0.105.1] - 2027-01-01
 
 ### Fixed
